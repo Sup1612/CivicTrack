@@ -2,9 +2,10 @@
 name = "ct-reach"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["civictrack-contracts","numpy","rasterio","geopandas","shapely","pyproj","lightgbm"]
+dependencies = ["civictrack-contracts","ct-engine","numpy","scipy","scikit-learn","pyyaml","rasterio","geopandas","shapely","pyproj","lightgbm"]
 [tool.uv.sources]
 civictrack-contracts = { workspace = true }
+ct-engine = { workspace = true }
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

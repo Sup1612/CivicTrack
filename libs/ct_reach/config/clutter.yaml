@@ -1,0 +1,14 @@
+# OWNER: M3. Extra loss at the receiver in dB, by ESA WorldCover class.   # [VERIFY] all values, tune in calibration
+loss_db:
+  10: 12   # tree cover
+  20: 4    # shrubland
+  30: 0    # grassland
+  40: 1    # cropland
+  50: 8    # built-up
+  60: 0    # bare
+  70: 0    # snow and ice
+  80: 0    # permanent water
+  90: 2    # herbaceous wetland
+  95: 12   # mangroves
+  100: 0   # moss and lichen
+no_build: [10, 80, 90, 95]   # forest, water and wetland: no new towers

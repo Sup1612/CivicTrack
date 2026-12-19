@@ -1,0 +1,4 @@
+# OWNER: M3. Extra demand weight per facility, in "equivalent residents".   # [VERIFY] agree with the district office
+facility_weight: {water_atm: 200, school: 150, phc: 300}
+blind_spot_bonus: 1.0        # mu: a Water ATM nobody can report from counts (1 + mu) times
+reachability_threshold: 0.5  # tau
