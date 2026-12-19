@@ -48,7 +48,7 @@ def solve_exact(
 
     model = cp_model.CpModel()
     chosen = [model.new_bool_var(j) for j in ids]
-    _add_limits(model, chosen, ids, cost, constraints)
+    add_limits(model, chosen, ids, cost, constraints)
 
     covered_by, values = problem.merged_cells
     if len(values) > MAX_GROUPS:
@@ -85,13 +85,14 @@ def greedy_gap(greedy_value: float, exact: ExactResult) -> float:
     return max(0.0, (exact.upper_bound - greedy_value) / exact.upper_bound)
 
 
-def _add_limits(
+def add_limits(
     model: cp_model.CpModel,
     chosen: list[cp_model.IntVar],
     ids: tuple[str, ...],
     cost: Mapping[str, float],
     constraints: Constraints,
 ) -> None:
+    """Budget, number of items, harm cap and spacing as CP-SAT constraints."""
     rupees = [int(cost[j]) for j in ids]
     model.add(sum(c * x for c, x in zip(rupees, chosen, strict=True)) <= int(min(constraints.budget, sum(rupees))))
     if constraints.max_items is not None:

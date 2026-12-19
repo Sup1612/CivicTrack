@@ -951,20 +951,26 @@ name = "ct-flow"
 version = "0.1.0"
 source = { editable = "libs/ct_flow" }
 dependencies = [
+    { name = "affine" },
     { name = "civictrack-contracts" },
+    { name = "ct-engine" },
     { name = "networkx" },
     { name = "numpy" },
-    { name = "ortools" },
+    { name = "pyproj" },
     { name = "pysheds" },
+    { name = "shapely" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "affine" },
     { name = "civictrack-contracts", editable = "contracts/python" },
+    { name = "ct-engine", editable = "libs/ct_engine" },
     { name = "networkx" },
     { name = "numpy" },
-    { name = "ortools" },
+    { name = "pyproj" },
     { name = "pysheds" },
+    { name = "shapely" },
 ]
 
 [[package]]

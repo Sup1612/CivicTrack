@@ -228,12 +228,11 @@ def test_mismatched_inputs_are_refused():
         (req, candidates, replace(inputs, baseline_objectives={}), "village_count"),
         (req, candidates, replace(inputs, baseline_scores={"nearest_first": {"x": 1.0}}), "baseline score"),
         (req.model_copy(update={"problem": "preventive_visits"}), candidates, inputs, "kind"),
+        (req, candidates, replace(inputs, exact_problem=None), "exact_problem"),
     ]
     for bad_req, bad_candidates, bad_inputs, message in cases:
         with pytest.raises(ValueError, match=message):
             build_card(bad_req, bad_candidates, bad_inputs)
-    with pytest.raises(NotImplementedError):
-        build_card(req.model_copy(update={"problem": "cascade_repairs"}), candidates, inputs)
 
 
 def test_baselines_on_a_small_example():

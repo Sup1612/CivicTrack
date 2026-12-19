@@ -2,9 +2,10 @@
 name = "ct-flow"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["civictrack-contracts","numpy","networkx","pysheds","ortools"]
+dependencies = ["civictrack-contracts","ct-engine","numpy","networkx","pysheds","pyproj","shapely","affine"]
 [tool.uv.sources]
 civictrack-contracts = { workspace = true }
+ct-engine = { workspace = true }
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

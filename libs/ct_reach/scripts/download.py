@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 RAW = Path(__file__).resolve().parents[3] / "data" / "raw"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; dataset-fetch/1.0)"}
+HEADERS = {"User-Agent": "dataset-fetch/1.0", "Accept": "*/*"}
 
 
 def fetch(

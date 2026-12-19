@@ -2,11 +2,13 @@
 
 How the numbers are defined:
 - An action's expected_gain is what it added at the moment it was chosen, so the gains add up to the total.
+  Cascade repairs need each other, so there the gain is averaged over different orders (shared_gains).
 - selection_frequency: each scenario is solved on its own, as if it were certain. The frequency is the share of
   scenarios whose solution contains the candidate. The minimum block share is not applied in those solves.
 - greedy_vs_exact_gap compares greedy and exact on the same yes/no problem. The exact_ilp baseline takes that exact
   selection and scores it on the card's scenarios, so it can be slightly lower than the recommended plan.
   If the solver could not prove its answer is the best one, the gap is None and exact_ilp is left out.
+- For cascades the recommended plan is the exact one, and the gap says how much plain greedy would lose.
 """
 
 from collections import Counter
@@ -30,9 +32,10 @@ from civictrack_contracts.models import (
 )
 
 from ct_engine.baselines import expected_benefit, highest_first, largest_first, random_baseline, take_in_order
+from ct_engine.cascade_plugin import CascadeObjective
 from ct_engine.coverage_plugin import CoverageObjective, CoverageProblem
 from ct_engine.equity import greedy_with_min_share
-from ct_engine.exact import greedy_gap, solve_exact
+from ct_engine.exact import ExactResult, greedy_gap, solve_exact
 from ct_engine.optimiser import Constraints, best_single, constrained_greedy, greedy_with_seeds
 from ct_engine.scenarios import Objective, p10, risk_adjusted
 from ct_engine.voi import VoiTarget, propose_tasks
@@ -40,10 +43,11 @@ from ct_engine.voi import VoiTarget, propose_tasks
 LEDGER_PENDING = "pending"
 """Placeholder for ledger_ref until the card has been appended to M1's ledger."""
 
-# Problem -> (candidate kind, baselines the module must supply). Cascade repairs join with ct_flow.
+# Problem -> (candidate kind, baselines the module must supply).
 _PROBLEMS: dict[ProblemKind, tuple[CandidateKind, tuple[str, ...]]] = {
     ProblemKind.TOWER_SITING: (CandidateKind.TOWER_SITE, ("village_count",)),
     ProblemKind.PREVENTIVE_VISITS: (CandidateKind.PREVENTIVE_VISIT, ()),
+    ProblemKind.CASCADE_REPAIRS: (CandidateKind.CULVERT_BUNDLE, ("largest_first", "centrality", "catchment_rank")),
 }
 
 
@@ -61,8 +65,9 @@ class DecisionInputs:
     """Everything a module prepares for one run. This is the `world` argument of the Optimiser protocol."""
 
     objective: Objective
-    exact_problem: CoverageProblem
-    """Yes/no version of the same problem (threshold_problem or as_exact_problem)."""
+    exact_problem: CoverageProblem | None
+    """Yes/no version of the same problem (threshold_problem or as_exact_problem). None for a CascadeObjective,
+    which brings its own solver."""
     data_versions: Sequence[DataVersionRef]
     beliefs: Mapping[str, Sequence[BeliefState]] = field(default_factory=dict)
     """Beliefs behind each candidate. A candidate without any counts as zero evidence confidence."""
@@ -162,6 +167,8 @@ def selection_frequency(
 
     def solve(z: int) -> tuple[str, ...]:
         single = objective.for_scenario(z)
+        if isinstance(single, CascadeObjective):
+            return single.solve(cost, limits).items
         known = dict(zip(objective.candidate_ids, solo[:, z].tolist(), strict=True)) if single.submodular else None
         return constrained_greedy(ids, cost, single.gain, limits, solo_gain=known).items
 
@@ -180,7 +187,11 @@ def _check(req: DecisionRequest, candidates: Sequence[Candidate], inputs: Decisi
     if any(c.kind != kind for c in candidates):
         raise ValueError(f"{req.problem} needs candidates of kind {kind}")
     expected_ids = sorted(c.candidate_id for c in candidates)
-    supplied: list[Objective | CoverageProblem] = [inputs.objective, *inputs.baseline_objectives.values(), inputs.exact_problem]
+    if (inputs.exact_problem is None) != isinstance(inputs.objective, CascadeObjective):
+        raise ValueError("exact_problem is needed for every problem except cascades")
+    supplied: list[Objective | CoverageProblem] = [inputs.objective, *inputs.baseline_objectives.values()]
+    if inputs.exact_problem is not None:
+        supplied.append(inputs.exact_problem)
     if any(sorted(s.candidate_ids) != expected_ids for s in supplied):
         raise ValueError("candidates do not match the prepared scenarios")
     if any(sorted(score) != expected_ids for score in inputs.baseline_scores.values()):
@@ -225,6 +236,12 @@ def _best_of_greedy_and_seeds(
 ) -> tuple[str, ...]:
     """Trying hundreds of starting pairs on all scenarios is too slow for a district. The pairs are tried on
     averaged inputs instead, and the result is used only if it really is better on the full scenarios."""
+    if isinstance(objective, CascadeObjective):
+        plans = [objective.solve(cost, limits)]
+        if not plans[0].proven_optimal:
+            greedy = constrained_greedy(ids, cost, objective.gain, limits)
+            plans.append(ExactResult(greedy.items, greedy.value, float("inf"), False))
+        return max(plans, key=lambda p: p.value).items
     averaged = objective.averaged()
     suggestion = greedy_with_seeds(
         ids, cost, averaged.gain, limits, shortlist=12, submodular=averaged.submodular
@@ -248,9 +265,10 @@ def _actions(
     by_id: Mapping[str, Candidate],
     frequency: Mapping[str, float],
 ) -> list[ActionResult]:
+    shared = objective.shared_gains(selected) if isinstance(objective, CascadeObjective) else {}
     actions = []
     for i, j in enumerate(selected):
-        added = objective.scenario_gain(frozenset(selected[:i]), j)
+        added = shared[j] if j in shared else objective.scenario_gain(frozenset(selected[:i]), j)
         actions.append(
             ActionResult(
                 candidate_id=j,
@@ -274,13 +292,18 @@ def _compare(
     limits: Constraints,
 ) -> tuple[list[BaselineResult], float | None]:
     objective = inputs.objective
-    exact = solve_exact(inputs.exact_problem, cost, limits, effort_limit=EXACT_EFFORT)
     gap = None
-    if exact.proven_optimal:
-        yes_no = CoverageObjective(inputs.exact_problem)
-        gap = greedy_gap(greedy_with_seeds(ids, cost, yes_no.gain, limits, submodular=True).value, exact)
-
     picks = {"largest_first": largest_first(objective, cost, limits)}
+    if isinstance(objective, CascadeObjective):
+        exact = objective.solve(cost, limits)
+        picks["greedy"] = constrained_greedy(ids, cost, objective.gain, limits).items
+        if exact.proven_optimal:
+            gap = greedy_gap(risk_adjusted(objective.benefit_by_scenario(picks["greedy"]), objective.rho), exact)
+    elif inputs.exact_problem is not None:
+        exact = solve_exact(inputs.exact_problem, cost, limits, effort_limit=EXACT_EFFORT)
+        if exact.proven_optimal:
+            yes_no = CoverageObjective(inputs.exact_problem)
+            gap = greedy_gap(greedy_with_seeds(ids, cost, yes_no.gain, limits, submodular=True).value, exact)
     for name, score in inputs.baseline_scores.items():
         picks[name] = take_in_order(highest_first(score), cost, limits)
     for name, other in inputs.baseline_objectives.items():
