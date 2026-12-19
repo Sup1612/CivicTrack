@@ -104,11 +104,12 @@ def _lazy_fill(
             heapq.heappush(heap, (-ratio, -raw, index, computed_at))
 
     for index, j in enumerate(items):
-        if j not in selected and constraints.allows(selected, j, cost):
-            if solo_gain is None:
-                push(index, gain(frozenset(selected), j), len(selected))
-            else:
-                push(index, solo_gain[j], 0)
+        if j in selected:
+            continue
+        if solo_gain is not None:  # limits are checked when the candidate reaches the top
+            push(index, solo_gain[j], 0)
+        elif constraints.allows(selected, j, cost):
+            push(index, gain(frozenset(selected), j), len(selected))
 
     while heap:
         _, neg_gain, index, computed_at = heapq.heappop(heap)
@@ -139,12 +140,16 @@ def constrained_greedy(
     gain: Gain,
     constraints: Constraints,
     start: Sequence[str] = (),
+    solo_gain: Mapping[str, float] | None = None,
 ) -> Selection:
-    """Lazy greedy that also respects the harm cap and minimum spacing. Candidates in `start` are always kept."""
+    """Lazy greedy that also respects the harm cap and minimum spacing. Candidates in `start` are always kept.
+
+    solo_gain: known gain of every item on the empty set. Saves time, but is only valid if F is submodular.
+    """
     _check_inputs(items, cost, constraints)
     if not all(constraints.allows(start[:i], j, cost) for i, j in enumerate(start)):
         raise ValueError("start breaks a limit")
-    return _lazy_fill(items, cost, gain, constraints, start)
+    return _lazy_fill(items, cost, gain, constraints, start, solo_gain)
 
 
 def naive_greedy(
@@ -202,14 +207,15 @@ def greedy_with_seeds(
     if shortlist is not None and shortlist < 0:
         raise ValueError("shortlist must be >= 0")
     _check_inputs(items, cost, constraints)
-    solo_gain = {j: gain(frozenset(), j) for j in items if constraints.allows((), j, cost)}
+    solo_gain = {j: gain(frozenset(), j) for j in items}
     known = solo_gain if submodular else None
     best = _lazy_fill(items, cost, gain, constraints, (), known)
-    for j, g in solo_gain.items():
+    fits = {j: g for j, g in solo_gain.items() if constraints.allows((), j, cost)}
+    for j, g in fits.items():
         if g > best.value:
             best = Selection((j,), g)
 
-    pool = sorted(solo_gain, key=lambda j: -solo_gain[j])[:shortlist]
+    pool = sorted(fits, key=lambda j: -fits[j])[:shortlist]
     for size in range(1, seed_size + 1):
         for seed in combinations(pool, size):
             if all(constraints.allows(seed[:i], j, cost) for i, j in enumerate(seed)):

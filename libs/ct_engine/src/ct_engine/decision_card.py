@@ -11,6 +11,7 @@ How the numbers are defined:
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -32,8 +33,8 @@ from ct_engine.baselines import expected_benefit, highest_first, largest_first, 
 from ct_engine.coverage_plugin import CoverageObjective, CoverageProblem
 from ct_engine.equity import greedy_with_min_share
 from ct_engine.exact import greedy_gap, solve_exact
-from ct_engine.optimiser import Constraints, constrained_greedy, greedy_with_seeds
-from ct_engine.scenarios import Objective, p10
+from ct_engine.optimiser import Constraints, best_single, constrained_greedy, greedy_with_seeds
+from ct_engine.scenarios import Objective, p10, risk_adjusted
 from ct_engine.voi import VoiTarget, propose_tasks
 
 LEDGER_PENDING = "pending"
@@ -44,6 +45,11 @@ _PROBLEMS: dict[ProblemKind, tuple[CandidateKind, tuple[str, ...]]] = {
     ProblemKind.TOWER_SITING: (CandidateKind.TOWER_SITE, ("village_count",)),
     ProblemKind.PREVENTIVE_VISITS: (CandidateKind.PREVENTIVE_VISIT, ()),
 }
+
+
+EXACT_EFFORT = 1.0
+"""CP-SAT effort per card. Enough for a sub-region; a whole district stays unproven and is then left out."""
+_THREADS = 4
 
 
 class MinimumShareNotMet(ValueError):
@@ -152,9 +158,18 @@ def selection_frequency(
     objective: Objective, ids: Sequence[str], cost: Mapping[str, float], limits: Constraints
 ) -> dict[str, float]:
     """Share of scenarios in which each candidate would be chosen if that scenario were certain."""
+
+
+    def solve(z: int) -> tuple[str, ...]:
+        single = objective.for_scenario(z)
+        known = dict(zip(objective.candidate_ids, solo[:, z].tolist(), strict=True)) if single.submodular else None
+        return constrained_greedy(ids, cost, single.gain, limits, solo_gain=known).items
+
+    solo = objective.solo_gains()
     counts: Counter[str] = Counter()
-    for z in range(objective.n_scenarios):
-        counts.update(constrained_greedy(ids, cost, objective.for_scenario(z).gain, limits).items)
+    with ThreadPoolExecutor(_THREADS) as pool:  # each scenario has its own objective, so this is thread-safe
+        for items in pool.map(solve, range(objective.n_scenarios)):
+            counts.update(items)
     return {j: counts[j] / objective.n_scenarios for j in ids}
 
 
@@ -186,9 +201,7 @@ def _select(
     block_of: Mapping[str, str],
 ) -> tuple[str, ...]:
     if req.min_benefit_share_per_block == 0:
-        return greedy_with_seeds(
-            ids, cost, objective.gain, limits, submodular=objective.submodular
-        ).items
+        return _best_of_greedy_and_seeds(objective, ids, cost, limits)
     fair = greedy_with_min_share(
         ids,
         cost,
@@ -205,6 +218,28 @@ def _select(
             f"the best one gives the worst-off block {lowest:.0%}"
         )
     return fair.selection.items
+
+
+def _best_of_greedy_and_seeds(
+    objective: Objective, ids: Sequence[str], cost: Mapping[str, float], limits: Constraints
+) -> tuple[str, ...]:
+    """Trying hundreds of starting pairs on all scenarios is too slow for a district. The pairs are tried on
+    averaged inputs instead, and the result is used only if it really is better on the full scenarios."""
+    averaged = objective.averaged()
+    suggestion = greedy_with_seeds(
+        ids, cost, averaged.gain, limits, shortlist=12, submodular=averaged.submodular
+    ).items
+    known = None
+    if objective.submodular:
+        means = objective.solo_gains().mean(axis=1).tolist()
+        known = dict(zip(objective.candidate_ids, means, strict=True))
+    options = [
+        constrained_greedy(ids, cost, objective.gain, limits, solo_gain=known).items,
+        best_single(ids, cost, (lambda _, j: known[j]) if known else objective.gain, limits).items,
+        suggestion,
+    ]
+    scores = [risk_adjusted(objective.benefit_by_scenario(s), objective.rho) for s in options]
+    return options[int(np.argmax(scores))]
 
 
 def _actions(
@@ -239,9 +274,11 @@ def _compare(
     limits: Constraints,
 ) -> tuple[list[BaselineResult], float | None]:
     objective = inputs.objective
-    exact = solve_exact(inputs.exact_problem, cost, limits)
-    yes_no = CoverageObjective(inputs.exact_problem)
-    greedy = greedy_with_seeds(ids, cost, yes_no.gain, limits, submodular=True)
+    exact = solve_exact(inputs.exact_problem, cost, limits, effort_limit=EXACT_EFFORT)
+    gap = None
+    if exact.proven_optimal:
+        yes_no = CoverageObjective(inputs.exact_problem)
+        gap = greedy_gap(greedy_with_seeds(ids, cost, yes_no.gain, limits, submodular=True).value, exact)
 
     picks = {"largest_first": largest_first(objective, cost, limits)}
     for name, score in inputs.baseline_scores.items():
@@ -255,7 +292,7 @@ def _compare(
     results.update({name: expected_benefit(objective, items) for name, items in picks.items()})
     return (
         [BaselineResult(name=name, expected_gain=value) for name, value in results.items()],
-        greedy_gap(greedy.value, exact) if exact.proven_optimal else None,
+        gap,
     )
 
 

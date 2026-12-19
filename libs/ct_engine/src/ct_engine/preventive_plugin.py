@@ -51,10 +51,18 @@ class PreventiveObjective:
     def submodular(self) -> bool:
         return self.rho == 0
 
+    def solo_gains(self) -> NDArray[np.float64]:
+        return self._saved
+
     def for_scenario(self, z: int) -> "PreventiveObjective":
         single = copy.copy(self)
         single.rho = 0.0
         single._saved = self._saved[:, z : z + 1]
+        return single
+
+    def averaged(self) -> "PreventiveObjective":
+        single = self.for_scenario(0)
+        single._saved = self._saved.mean(axis=1, keepdims=True)
         return single
 
     def scenario_gain(self, selected: frozenset[str], candidate: str) -> NDArray[np.float64]:

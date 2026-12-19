@@ -26,6 +26,8 @@ class Objective(Protocol):
     @property
     def n_scenarios(self) -> int: ...
     @property
+    def rho(self) -> float: ...
+    @property
     def submodular(self) -> bool:
         """True if gains can only shrink as the selection grows. Allows faster search."""
 
@@ -36,8 +38,14 @@ class Objective(Protocol):
         """The same, reduced to one risk-adjusted number for the optimiser."""
 
     def benefit_by_scenario(self, selected: Sequence[str]) -> NDArray[np.float64]: ...
+    def solo_gains(self) -> NDArray[np.float64]:
+        """scenario_gain from the empty set for all candidates, shape (n_candidates, n_scenarios)."""
+
     def for_scenario(self, z: int) -> "Objective":
         """The same objective as if scenario z were certain."""
+
+    def averaged(self) -> "Objective":
+        """A one-scenario stand-in built from average inputs. Much faster, used only to suggest selections."""
 
 
 def derived_seed(seed: int, stream: str) -> int:

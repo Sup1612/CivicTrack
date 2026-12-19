@@ -105,7 +105,7 @@ def test_card_follows_the_contract(card):
 
 def test_unproven_exact_answer_is_left_out(monkeypatch):
     monkeypatch.setattr(
-        "ct_engine.decision_card.solve_exact", lambda *args: solve_exact(*args, effort_limit=1e-6)
+        "ct_engine.decision_card.solve_exact", lambda *args, **_: solve_exact(*args, effort_limit=1e-6)
     )
     card = build_card(*towers())
     assert card.greedy_vs_exact_gap is None

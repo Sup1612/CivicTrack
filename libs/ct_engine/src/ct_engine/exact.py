@@ -15,6 +15,8 @@ from ct_engine.optimiser import Constraints, _check_inputs
 
 _VALUE_TOTAL = 10**9  # CP-SAT needs integers: cell values are scaled so they add up to about this
 _HARM_SCALE = 10**6
+MAX_GROUPS = 20_000
+"""Larger problems (a whole district) are not attempted: they would cost seconds and stay unproven."""
 
 
 @dataclass(frozen=True)
@@ -48,7 +50,9 @@ def solve_exact(
     chosen = [model.new_bool_var(j) for j in ids]
     _add_limits(model, chosen, ids, cost, constraints)
 
-    covered_by, values = _merge_cells(problem)
+    covered_by, values = problem.merged_cells
+    if len(values) > MAX_GROUPS:
+        return ExactResult((), 0.0, float(values.sum()), False)
     scale = _VALUE_TOTAL / values.sum() if values.sum() > 0 else 1.0
     served = [model.new_bool_var(f"group{i}") for i in range(len(values))]
     for flag, row in zip(served, covered_by, strict=True):
@@ -102,16 +106,3 @@ def _add_limits(
             distance = np.hypot(*(xy[i + 1 :] - xy[i]).T)
             for k in np.flatnonzero(distance < constraints.min_spacing_m):
                 model.add(chosen[i] + chosen[i + 1 + int(k)] <= 1)
-
-
-def _merge_cells(problem: CoverageProblem) -> tuple[np.ndarray, np.ndarray]:
-    """Merge cells covered by exactly the same candidates. Thousands of cells become a few hundred groups."""
-    n_cells, n_candidates = problem.unmet_demand.shape[0], len(problem.candidate_ids)
-    covered = np.zeros((n_cells, n_candidates), dtype=bool)
-    owner = np.repeat(np.arange(n_candidates), np.diff(problem.link_start))
-    covered[problem.link_cell, owner] = True
-    value = problem.unmet_demand[:, 0].astype(np.float64)
-    useful = covered.any(axis=1) & (value > 0)
-    packed, group = np.unique(np.packbits(covered[useful], axis=1), axis=0, return_inverse=True)
-    rows = np.unpackbits(packed, axis=1, count=n_candidates).astype(bool)
-    return rows, np.bincount(group.ravel(), weights=value[useful], minlength=len(rows))

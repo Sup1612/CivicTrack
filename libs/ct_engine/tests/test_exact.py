@@ -99,6 +99,13 @@ def test_unfinished_search_reports_an_honest_bound(effort, finds_something):
     assert early.value < later.value <= early.upper_bound
 
 
+def test_huge_problems_are_not_attempted(monkeypatch):
+    monkeypatch.setattr("ct_engine.exact.MAX_GROUPS", 10)
+    problem, cost, _ = random_towers(0, 25)
+    skipped = solve_exact(problem, cost, Constraints(budget=50))
+    assert skipped.items == () and not skipped.proven_optimal and skipped.upper_bound > 0
+
+
 def test_gap_definition_matches_the_contract_fixture():
     """contracts/fixtures/decision_card.towers.json: greedy 3770, exact 3810, gap 0.0105."""
     assert greedy_gap(3770, ExactResult((), 3810, 3810, True)) == pytest.approx(0.0105, abs=5e-5)

@@ -8,7 +8,7 @@ import numpy as np
 from ct_engine.optimiser import Constraints
 from ct_engine.scenarios import Objective, generator
 
-RANDOM_REPEATS = 20
+RANDOM_REPEATS = 10
 
 
 def take_in_order(order: Iterable[str], cost: Mapping[str, float], limits: Constraints) -> tuple[str, ...]:
@@ -39,6 +39,5 @@ def random_baseline(objective: Objective, cost: Mapping[str, float], limits: Con
 
 def largest_first(objective: Objective, cost: Mapping[str, float], limits: Constraints) -> tuple[str, ...]:
     """Biggest benefit on its own first, ignoring both cost and overlap with earlier choices."""
-    empty: frozenset[str] = frozenset()
-    solo = {j: float(objective.scenario_gain(empty, j).mean()) for j in objective.candidate_ids}
-    return take_in_order(highest_first(solo), cost, limits)
+    solo = objective.solo_gains().mean(axis=1).tolist()
+    return take_in_order(highest_first(dict(zip(objective.candidate_ids, solo, strict=True))), cost, limits)
