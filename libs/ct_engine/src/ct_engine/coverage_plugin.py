@@ -94,6 +94,20 @@ def build_coverage_problem(
     )
 
 
+def threshold_problem(problem: CoverageProblem, min_prob: float = 0.5) -> CoverageProblem:
+    """Yes/no version for the exact solver: a candidate fully serves a cell when its average probability there is
+    at least `min_prob`. A cell is worth its average unmet demand, so existing towers still count."""
+    covered = problem.link_prob.mean(axis=1) >= min_prob
+    links_before = np.concatenate([[0], np.cumsum(covered)])
+    return CoverageProblem(
+        candidate_ids=problem.candidate_ids,
+        link_start=links_before[problem.link_start].astype(np.int64),
+        link_cell=problem.link_cell[covered],
+        link_prob=np.ones((int(covered.sum()), 1)),
+        unmet_demand=problem.unmet_demand.mean(axis=1, keepdims=True, dtype=np.float64),
+    )
+
+
 def _check_probability(name: str, prob: Floats) -> None:
     if not ((prob >= 0) & (prob <= 1)).all():  # also rejects NaN
         raise ValueError(f"{name}: probabilities must be in [0, 1]")

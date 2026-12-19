@@ -59,6 +59,8 @@ class Selection:
 
 
 def _check_inputs(items: Sequence[str], cost: Mapping[str, float], constraints: Constraints) -> None:
+    if not constraints.budget >= 0 or (constraints.harm_cap is not None and not constraints.harm_cap >= 0):
+        raise ValueError("budget and harm_cap must be >= 0")
     if len(set(items)) != len(items):
         raise ValueError("candidate ids must be unique")
     for j in items:
@@ -122,11 +124,17 @@ def lazy_greedy(
 
 
 def constrained_greedy(
-    items: Sequence[str], cost: Mapping[str, float], gain: Gain, constraints: Constraints
+    items: Sequence[str],
+    cost: Mapping[str, float],
+    gain: Gain,
+    constraints: Constraints,
+    start: Sequence[str] = (),
 ) -> Selection:
-    """Lazy greedy that also respects the harm cap and minimum spacing."""
+    """Lazy greedy that also respects the harm cap and minimum spacing. Candidates in `start` are always kept."""
     _check_inputs(items, cost, constraints)
-    return _lazy_fill(items, cost, gain, constraints, start=())
+    if not all(constraints.allows(start[:i], j, cost) for i, j in enumerate(start)):
+        raise ValueError("start breaks a limit")
+    return _lazy_fill(items, cost, gain, constraints, start)
 
 
 def naive_greedy(
