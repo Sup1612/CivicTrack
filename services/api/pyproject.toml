@@ -4,10 +4,15 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
   "civictrack-contracts", "ct-belief", "ct-engine", "ct-reach", "ct-flow",
-  "fastapi>=0.115", "uvicorn[standard]>=0.30", "sqlalchemy[asyncio]>=2.0", "asyncpg", "geoalchemy2",
+  "fastapi>=0.115", "uvicorn[standard]>=0.30", "sqlalchemy[asyncio]>=2.0", "asyncpg", "aiosqlite", "geoalchemy2",
   "alembic", "redis>=5", "celery[redis]>=5.4", "pydantic-settings>=2.4", "structlog", "boto3",
-  "python-jose[cryptography]", "argon2-cffi", "segno", "reportlab", "opentelemetry-sdk",
+  "python-jose[cryptography]", "argon2-cffi", "cryptography>=42", "segno", "reportlab", "opentelemetry-sdk",
+  "opentelemetry-instrumentation-fastapi", "prometheus-client", "pyyaml", "numpy", "scipy", "pillow>=10",
+  "opencv-python-headless>=4.10,<5",  # 5.x dropped the Haar fallback; YuNet model is preferred (infra/models)
+  "python-multipart", "httpx>=0.27",
 ]
+[dependency-groups]
+dev = ["fakeredis>=2.23", "locust>=2.29", "pip-audit>=2.7"]
 [tool.uv.sources]
 civictrack-contracts = { workspace = true }
 ct-belief = { workspace = true }
