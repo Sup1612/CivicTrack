@@ -7,7 +7,8 @@ SPEC (also re-implemented in TypeScript by M4 for in-browser verification):
   genesis prev_hash = "0" * 64"""
 import hashlib
 import json
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 GENESIS = "0" * 64
 

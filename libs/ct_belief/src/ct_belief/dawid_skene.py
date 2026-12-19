@@ -1,5 +1,5 @@
 """OWNER: M2. Binary Dawid-Skene EM with hierarchical priors. Returns per-rater (tpr, fpr)."""
-from typing import Sequence
+from collections.abc import Sequence
 
 
 def fit(votes: Sequence[tuple[str, str, int]], prior_tpr: float = 0.8, prior_fpr: float = 0.25,

@@ -14,8 +14,9 @@ def test_boot_and_stub_routes():
 
 @pytest.mark.m1
 def test_ledger_chain_detects_tamper():
-    from app.core.ledger import GENESIS, compute_hash, payload_to_bytes, verify_entries
     import hashlib
+
+    from app.core.ledger import GENESIS, compute_hash, payload_to_bytes, verify_entries
     es, prev = [], GENESIS
     for i in range(3):
         pb = payload_to_bytes({"i": i}); ph = hashlib.sha256(pb).hexdigest()

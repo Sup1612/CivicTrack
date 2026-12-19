@@ -1,5 +1,5 @@
 """OWNER: M3. Shared budgeted, equity-aware optimiser (spec: docs/members/MEMBER_3.md section 5)."""
-from typing import Callable, Sequence
+from collections.abc import Callable, Sequence
 
 
 def lazy_greedy(items: Sequence[str], cost: dict[str, float], gain: Callable[[frozenset[str], str], float],

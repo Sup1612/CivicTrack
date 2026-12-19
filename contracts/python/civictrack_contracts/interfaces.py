@@ -2,14 +2,24 @@
 Every Protocol has a Fake in fakes.py so nobody is ever blocked waiting for a teammate."""
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Protocol, Sequence
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any, Protocol
 from uuid import UUID
 
-from .models import (
-    AuditCertificate, AuditOutcome, BeliefState, Candidate, DecisionCard, DecisionRequest,
-    LedgerEntry, SolicitationTarget, VerificationDecision, VerificationInput, VerificationTask,
-)
 from .enums import AuditPopulation
+from .models import (
+    AuditCertificate,
+    AuditOutcome,
+    BeliefState,
+    Candidate,
+    DecisionCard,
+    DecisionRequest,
+    LedgerEntry,
+    SolicitationTarget,
+    VerificationDecision,
+    VerificationInput,
+    VerificationTask,
+)
 
 if TYPE_CHECKING:  # keep contracts numpy-free
     import numpy as np
@@ -22,7 +32,7 @@ class VerificationEngine(Protocol):  # implemented by M2 (libs/ct_belief), calle
 
 
 class BeliefSampler(Protocol):  # implemented by M2, CALLED BY M3 to draw scenarios
-    def draw(self, beliefs: Sequence[BeliefState], n: int, seed: int) -> "np.ndarray":
+    def draw(self, beliefs: Sequence[BeliefState], n: int, seed: int) -> np.ndarray:
         """Return bool array shape (n, len(beliefs)): True = object in good state in that scenario."""
 
 

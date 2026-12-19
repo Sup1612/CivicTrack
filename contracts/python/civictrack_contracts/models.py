@@ -11,9 +11,22 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .enums import (
-    AssetClass, AuditKind, AuditPopulation, BeliefObjectKind, CandidateKind, Channel,
-    Classification, DecisionModule, DelayCause, EvidenceKind, FaultCode, ProblemKind,
-    TaskKind, TicketState, VerificationAction, Vote,
+    AssetClass,
+    AuditKind,
+    AuditPopulation,
+    BeliefObjectKind,
+    CandidateKind,
+    Channel,
+    Classification,
+    DecisionModule,
+    DelayCause,
+    EvidenceKind,
+    FaultCode,
+    ProblemKind,
+    TaskKind,
+    TicketState,
+    VerificationAction,
+    Vote,
 )
 
 
@@ -57,7 +70,7 @@ class EvidenceIn(CT):
     media_ids: list[UUID] = Field(default_factory=list)
 
     @model_validator(mode="after")
-    def _one_target(self) -> "EvidenceIn":
+    def _one_target(self) -> EvidenceIn:
         n = sum(x is not None for x in (self.ticket_id, self.asset_id, self.edge_id, self.cell_id))
         if n != 1:
             raise ValueError("exactly one of ticket_id, asset_id, edge_id, cell_id is required")

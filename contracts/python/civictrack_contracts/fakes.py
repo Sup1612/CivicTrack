@@ -1,14 +1,24 @@
 """Trivial in-memory fakes so every member can integrate on day 1. Replace usage, never edit semantics silently."""
 from __future__ import annotations
+
 import math
-from datetime import datetime, timezone
-from uuid import UUID, uuid4
+from datetime import UTC, datetime
+from uuid import uuid4
 
 from .enums import AuditPopulation, Classification, VerificationAction, Vote
-from .models import (ActionResult, AuditCertificate, AuditOutcome, BaselineResult, Candidate, DecisionCard,
-                     DecisionRequest, LedgerEntry, SolicitationTarget, VerificationDecision, VerificationInput)
+from .models import (
+    ActionResult,
+    AuditCertificate,
+    BaselineResult,
+    DecisionCard,
+    DecisionRequest,
+    LedgerEntry,
+    SolicitationTarget,
+    VerificationDecision,
+    VerificationInput,
+)
 
-NOW = lambda: datetime.now(timezone.utc)  # noqa: E731
+NOW = lambda: datetime.now(UTC)  # noqa: E731
 
 
 class FakeVerificationEngine:
@@ -57,7 +67,8 @@ class FakeLedger:
         self.entries: list[LedgerEntry] = []
 
     async def append(self, kind, ref_id, payload):
-        import hashlib, json
+        import hashlib
+        import json
         prev = self.entries[-1].hash if self.entries else "0" * 64
         pb = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
         ph = hashlib.sha256(pb).hexdigest()
