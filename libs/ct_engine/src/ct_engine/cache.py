@@ -38,6 +38,10 @@ class ScenarioCache[T]:
         self._entries: OrderedDict[str, T] = OrderedDict()
         self._lock = Lock()
 
+    def __contains__(self, key: str) -> bool:
+        with self._lock:
+            return key in self._entries
+
     def get_or_build(self, key: str, build: Callable[[], T]) -> T:
         """Return the stored entry, or build and store it. Building holds the lock, so it never runs twice."""
         with self._lock:
