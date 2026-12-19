@@ -1,0 +1,64 @@
+# OWNER: M1 (shared file: changes via PR approved by M1 + whoever needs the service)
+name: civictrack
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment: { POSTGRES_USER: ct, POSTGRES_PASSWORD: ct, POSTGRES_DB: civictrack }
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U ct -d civictrack"], interval: 5s, retries: 20 }
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment: { MINIO_ROOT_USER: ct, MINIO_ROOT_PASSWORD: ctctctct }
+    ports: ["9000:9000", "9001:9001"]
+    volumes: ["miniodata:/data"]
+  api:
+    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+    env_file: .env
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports: ["8000:8000"]
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
+    volumes: ["./:/workspace"]
+  consumers-m1: &consumer
+    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+    env_file: .env
+    command: python -m app.workers.run_consumers m1
+    depends_on: [db, redis]
+    volumes: ["./:/workspace"]
+  consumers-m2: { <<: *consumer, command: python -m app.workers.run_consumers m2 }
+  consumers-m3: { <<: *consumer, command: python -m app.workers.run_consumers m3 }
+  worker:
+    <<: *consumer
+    command: celery -A app.workers.celery_app worker -l info
+  beat:
+    <<: *consumer
+    command: celery -A app.workers.celery_app beat -l info
+  tiles:   # vector tiles straight from PostGIS views named tiles_* (owned by M3; assets layer by M1)
+    image: ghcr.io/maplibre/martin:latest
+    command: ["--default-srid", "4326", "postgresql://ct:ct@db:5432/civictrack"]
+    ports: ["3100:3000"]
+    depends_on: [db]
+  web:
+    image: node:22-alpine
+    working_dir: /workspace
+    command: sh -c "corepack enable && pnpm install && pnpm --filter web dev --hostname 0.0.0.0"
+    ports: ["3000:3000"]
+    volumes: ["./:/workspace"]
+    profiles: ["web"]
+  pwa:
+    image: node:22-alpine
+    working_dir: /workspace
+    command: sh -c "corepack enable && pnpm install && pnpm --filter citizen-pwa dev --host 0.0.0.0"
+    ports: ["5173:5173"]
+    volumes: ["./:/workspace"]
+    profiles: ["web"]
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    command: mlflow server --host 0.0.0.0 --port 5000
+    ports: ["5000:5000"]
+    profiles: ["ml"]
+volumes: { pgdata: {}, miniodata: {} }

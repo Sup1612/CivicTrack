@@ -1,0 +1,13 @@
+{"decision_id":"d3c15101-0000-4000-8000-000000000001",
+ "request":{"module":"reach","problem":"tower_siting","district_id":"chikkaballapur","budget_inr":24000000,"max_items":2,"equity_lambda":1.0,"min_benefit_share_per_block":0.0,"harm_cap":null,"n_scenarios":100,"risk_rho":0.0,"objective_variant":"people_and_facilities","seed":42},
+ "actions":[
+  {"candidate_id":"site-031","label":"Govt school roof, Nandi hamlet","cost_inr":11800000,"group_id":"block-02","expected_gain":2140.0,"p10_gain":1490.0,"selection_frequency":0.93,"classification":"no_regret"},
+  {"candidate_id":"site-017","label":"PHC compound, Gudibande east","cost_inr":9600000,"group_id":"block-01","expected_gain":1630.0,"p10_gain":710.0,"selection_frequency":0.55,"classification":"bet"}],
+ "expected_benefit":3770.0,"p10_benefit":2200.0,"cost_inr":21400000,"harm":0.0,
+ "equity_by_block":{"block-01":0.43,"block-02":0.57},"evidence_confidence":0.64,
+ "baselines":[{"name":"random","expected_gain":1210.0},{"name":"largest_first","expected_gain":2480.0},{"name":"village_count","expected_gain":2630.0},{"name":"exact_ilp","expected_gain":3810.0}],
+ "greedy_vs_exact_gap":0.0105,
+ "pending_verification":[],
+ "data_versions":[{"dataset":"worldpop","version":"2020-1km","sha256":"deadbeef"}],
+ "ledger_ref":"ledger:57","created_at":"2026-12-14T07:05:00Z",
+ "disclaimer":"Decision support only. Officials review; displacement estimates must be field-checked."}

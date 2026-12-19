@@ -1,0 +1,32 @@
+[project]
+name = "civictrack"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv.workspace]
+members = ["contracts/python", "libs/*", "services/api"]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "hypothesis>=6", "ruff>=0.6", "mypy>=1.11", "httpx>=0.27"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "libs", "services"]
+addopts = "-q"
+asyncio_mode = "auto"
+markers = [
+  "m1: Member 1 (Platform, Registry, Ticket Ops)",
+  "m2: Member 2 (Belief, Verification, Audit)",
+  "m3: Member 3 (Spatial Intelligence, Decision Engine)",
+  "m4: Member 4 (Experience layer)",
+  "contract: contract/fixture tests (all members)",
+  "integration: cross-member scenarios IT-xx (need docker compose up)",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
