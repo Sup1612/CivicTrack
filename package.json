@@ -1,1 +1,1 @@
-{ "name": "civictrack", "private": true, "packageManager": "pnpm@9.12.0", "scripts": { "dev": "pnpm -r --parallel dev" } }
+{"name":"civictrack","private":true,"packageManager":"pnpm@9.12.0","scripts":{"dev":"pnpm -r --parallel dev"},"devDependencies":{"@types/node":"^22.0.0"}}
