@@ -10,6 +10,5 @@ def _gain(S, j):
 
 
 @pytest.mark.m3
-@pytest.mark.xfail(raises=NotImplementedError, strict=False)
 def test_lazy_greedy_picks_c_then_a():
     assert lazy_greedy(list(SETS), {k: 1 for k in SETS}, _gain, budget=2) == ["C", "A"]
