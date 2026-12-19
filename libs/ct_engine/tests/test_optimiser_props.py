@@ -119,6 +119,7 @@ def test_seeds_never_hurt_and_never_beat_the_optimum(inst):
     args = (inst.items, inst.cost, inst.gain, inst.limits)
     seeded = greedy_with_seeds(*args).value
     assert max(constrained_greedy(*args).value, best_single(*args).value) <= seeded <= inst.optimum()
+    assert greedy_with_seeds(*args, submodular=True) == greedy_with_seeds(*args)
 
 
 @settings(max_examples=300, deadline=None)

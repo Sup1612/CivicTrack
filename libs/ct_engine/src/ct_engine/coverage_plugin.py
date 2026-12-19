@@ -131,12 +131,31 @@ class CoverageObjective:
         self._current: frozenset[str] = frozenset()
         self._benefit = np.zeros(problem.n_scenarios)
 
+    @property
+    def candidate_ids(self) -> tuple[str, ...]:
+        return self.problem.candidate_ids
+
+    @property
+    def n_scenarios(self) -> int:
+        return self.problem.n_scenarios
+
+    @property
+    def submodular(self) -> bool:
+        return self.rho == 0
+
+    def for_scenario(self, z: int) -> "CoverageObjective":
+        return CoverageObjective(self.problem.scenario(z))
+
+    def scenario_gain(self, selected: frozenset[str], candidate: str) -> NDArray[np.float64]:
+        """Extra benefit in every scenario when `candidate` joins `selected`."""
+        self._move_to(selected)
+        if candidate in selected:
+            return np.zeros(self.n_scenarios)
+        return self._unmet_served_by(candidate)
+
     def gain(self, selected: frozenset[str], candidate: str) -> float:
         """Increase of the (risk-adjusted) objective when `candidate` joins `selected`."""
-        if candidate in selected:
-            return 0.0
-        self._move_to(selected)
-        extra = self._scenario_gain(candidate)
+        extra = self.scenario_gain(selected, candidate)
         if self.rho == 0:
             return float(extra.mean())
         return risk_adjusted(self._benefit + extra, self.rho) - risk_adjusted(self._benefit, self.rho)
@@ -151,7 +170,7 @@ class CoverageObjective:
         rows = slice(int(self.problem.link_start[i]), int(self.problem.link_start[i + 1]))
         return self.problem.link_cell[rows], self.problem.link_prob[rows]
 
-    def _scenario_gain(self, candidate: str) -> NDArray[np.float64]:
+    def _unmet_served_by(self, candidate: str) -> NDArray[np.float64]:
         cells, prob = self._links(candidate)
         return np.asarray((self._unmet[cells] * prob).sum(axis=0, dtype=np.float64))
 
@@ -166,7 +185,7 @@ class CoverageObjective:
             self._benefit = np.zeros(self.problem.n_scenarios)
         # Fixed order, so rounding does not depend on Python's set ordering.
         for j in sorted(selected - self._current, key=self._index.__getitem__):
-            self._benefit = self._benefit + self._scenario_gain(j)
+            self._benefit = self._benefit + self._unmet_served_by(j)
             cells, prob = self._links(j)
             self._unmet[cells] *= 1 - prob
         self._current = selected

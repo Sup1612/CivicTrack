@@ -78,9 +78,17 @@ def _priority(gain: float, cost: float) -> tuple[float, float]:
 
 
 def _lazy_fill(
-    items: Sequence[str], cost: Mapping[str, float], gain: Gain, constraints: Constraints, start: Sequence[str]
+    items: Sequence[str],
+    cost: Mapping[str, float],
+    gain: Gain,
+    constraints: Constraints,
+    start: Sequence[str],
+    solo_gain: Mapping[str, float] | None = None,
 ) -> Selection:
-    """Grow `start` greedily. Old gains are upper bounds, so only the top of the queue needs refreshing."""
+    """Grow `start` greedily. Old gains are upper bounds, so only the top of the queue needs refreshing.
+
+    solo_gain: gains on the empty set, if known. Only for submodular F, where they are valid upper bounds.
+    """
     selected: list[str] = []
     value = 0.0
     for j in start:
@@ -90,15 +98,17 @@ def _lazy_fill(
     # Entries: (-ratio, -gain, position in items, size of S when computed). Position makes ties deterministic.
     heap: list[tuple[float, float, int, int]] = []
 
-    def push(index: int) -> None:
-        g = gain(frozenset(selected), items[index])
+    def push(index: int, g: float, computed_at: int) -> None:
         if g > 0:
             ratio, raw = _priority(g, cost[items[index]])
-            heapq.heappush(heap, (-ratio, -raw, index, len(selected)))
+            heapq.heappush(heap, (-ratio, -raw, index, computed_at))
 
     for index, j in enumerate(items):
         if j not in selected and constraints.allows(selected, j, cost):
-            push(index)
+            if solo_gain is None:
+                push(index, gain(frozenset(selected), j), len(selected))
+            else:
+                push(index, solo_gain[j], 0)
 
     while heap:
         _, neg_gain, index, computed_at = heapq.heappop(heap)
@@ -108,7 +118,7 @@ def _lazy_fill(
             selected.append(items[index])
             value -= neg_gain
         else:
-            push(index)
+            push(index, gain(frozenset(selected), items[index]), len(selected))
     return Selection(tuple(selected), value)
 
 
@@ -179,27 +189,31 @@ def greedy_with_seeds(
     constraints: Constraints,
     seed_size: int = 2,
     shortlist: int | None = 20,
+    submodular: bool = False,
 ) -> Selection:
     """Best of: plain greedy, the best single candidate, and greedy restarted from small seed sets.
 
     Seeds are all feasible sets of up to `seed_size` candidates taken from the `shortlist` candidates with the
     highest individual gain (None = all). The shortlist matters: 300 candidates have 44 850 pairs.
+    submodular=True skips most of the recalculation between seeds. Set it only if F really is submodular.
     """
     if not 0 <= seed_size <= 2:
         raise ValueError("seed_size must be 0, 1 or 2")
     if shortlist is not None and shortlist < 0:
         raise ValueError("shortlist must be >= 0")
-    best = constrained_greedy(items, cost, gain, constraints)
-    single = best_single(items, cost, gain, constraints)
-    if single.value > best.value:
-        best = single
-
+    _check_inputs(items, cost, constraints)
     solo_gain = {j: gain(frozenset(), j) for j in items if constraints.allows((), j, cost)}
+    known = solo_gain if submodular else None
+    best = _lazy_fill(items, cost, gain, constraints, (), known)
+    for j, g in solo_gain.items():
+        if g > best.value:
+            best = Selection((j,), g)
+
     pool = sorted(solo_gain, key=lambda j: -solo_gain[j])[:shortlist]
     for size in range(1, seed_size + 1):
         for seed in combinations(pool, size):
             if all(constraints.allows(seed[:i], j, cost) for i, j in enumerate(seed)):
-                found = _lazy_fill(items, cost, gain, constraints, start=seed)
+                found = _lazy_fill(items, cost, gain, constraints, seed, known)
                 if found.value > best.value:
                     best = found
     return best

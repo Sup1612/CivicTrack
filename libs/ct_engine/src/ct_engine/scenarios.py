@@ -7,6 +7,7 @@ stream, so adding a new input later does not change the numbers drawn for the ex
 import hashlib
 import math
 from collections.abc import Sequence
+from typing import Protocol
 
 import numpy as np
 from civictrack_contracts.interfaces import BeliefSampler
@@ -15,6 +16,28 @@ from numpy.typing import NDArray
 
 TAIL = 0.10
 """Share of worst scenarios averaged by CVaR. Chosen to match the Decision Card's p10; the spec gives no level."""
+
+
+class Objective(Protocol):
+    """What a module (towers, visits, cascades) must offer so the shared engine can optimise it."""
+
+    @property
+    def candidate_ids(self) -> tuple[str, ...]: ...
+    @property
+    def n_scenarios(self) -> int: ...
+    @property
+    def submodular(self) -> bool:
+        """True if gains can only shrink as the selection grows. Allows faster search."""
+
+    def scenario_gain(self, selected: frozenset[str], candidate: str) -> NDArray[np.float64]:
+        """F_z(S + j) - F_z(S) for every scenario z."""
+
+    def gain(self, selected: frozenset[str], candidate: str) -> float:
+        """The same, reduced to one risk-adjusted number for the optimiser."""
+
+    def benefit_by_scenario(self, selected: Sequence[str]) -> NDArray[np.float64]: ...
+    def for_scenario(self, z: int) -> "Objective":
+        """The same objective as if scenario z were certain."""
 
 
 def derived_seed(seed: int, stream: str) -> int:

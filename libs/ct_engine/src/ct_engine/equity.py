@@ -89,11 +89,13 @@ def greedy_with_min_share(
     constraints: Constraints,
     block_of: Mapping[str, str],
     min_share: float,
+    credit: Gain | None = None,
 ) -> FairSelection:
     """Greedy, then repeatedly reserve the best-value candidate of the worst-off block until all blocks pass.
 
     Every block with at least one candidate in `items` must reach `min_share`. The method never drops a useful
-    candidate from a well-served block just to make the percentages look better.
+    candidate from a well-served block just to make the percentages look better. `credit` is the gain used for
+    measuring shares when it differs from the gain being optimised (for example expected vs risk-adjusted).
     """
     if not 0 <= min_share <= 1:
         raise ValueError("min_share must be in [0, 1]")
@@ -105,7 +107,7 @@ def greedy_with_min_share(
     best: FairSelection | None = None
     while True:
         found = constrained_greedy(items, cost, gain, constraints, start=reserved)
-        share = benefit_share_by_block(found.items, gain, blocks)
+        share = benefit_share_by_block(found.items, credit or gain, blocks)
         worst = min(share, key=share.__getitem__, default=None)
         satisfied = worst is None or share[worst] >= min_share - 1e-12
         result = FairSelection(found, share, satisfied)

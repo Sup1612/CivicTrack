@@ -7,6 +7,7 @@ Assumption to state wherever results are shown: a visit fully prevents the failu
 Visits do not affect each other, so benefits simply add up.
 """
 
+import copy
 from collections.abc import Mapping, Sequence
 
 import numpy as np
@@ -42,10 +43,27 @@ class PreventiveObjective:
         self._index = {j: i for i, j in enumerate(self.candidate_ids)}
         self._saved: NDArray[np.float64] = fails * (days * people)[:, None]
 
-    def gain(self, selected: frozenset[str], candidate: str) -> float:
+    @property
+    def n_scenarios(self) -> int:
+        return int(self._saved.shape[1])
+
+    @property
+    def submodular(self) -> bool:
+        return self.rho == 0
+
+    def for_scenario(self, z: int) -> "PreventiveObjective":
+        single = copy.copy(self)
+        single.rho = 0.0
+        single._saved = self._saved[:, z : z + 1]
+        return single
+
+    def scenario_gain(self, selected: frozenset[str], candidate: str) -> NDArray[np.float64]:
         if candidate in selected:
-            return 0.0
-        extra = self._saved[self._index[candidate]]
+            return np.zeros(self.n_scenarios)
+        return np.asarray(self._saved[self._index[candidate]], dtype=np.float64)
+
+    def gain(self, selected: frozenset[str], candidate: str) -> float:
+        extra = self.scenario_gain(selected, candidate)
         if self.rho == 0:
             return float(extra.mean())
         before = self.benefit_by_scenario(sorted(selected))
