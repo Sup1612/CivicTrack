@@ -1,14 +1,15 @@
 """EXECUTABLE SPEC (M2). Remove xfail markers as you implement. Numbers verified by hand:
  ln(0.7/0.3)=0.8473 ; works vote: ln(0.9/0.2)=1.5041 ; broken vote: ln(0.1/0.8)=-2.0794"""
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import pytest
 from civictrack_contracts.enums import VerificationAction, Vote
 from civictrack_contracts.models import VerificationInput, VoteIn
+
 from ct_belief.verification import evaluate
 
-NOW = datetime(2026, 12, 14, tzinfo=UTC)
+NOW = datetime(2026, 12, 14, tzinfo=timezone.utc)
 
 
 def _inp(values):

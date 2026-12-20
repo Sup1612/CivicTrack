@@ -1,4 +1,0 @@
-{ "name": "citizen-pwa", "version": "0.1.0", "private": true, "type": "module",
-  "scripts": { "dev": "vite", "build": "tsc && vite build", "typecheck": "tsc --noEmit", "lint": "echo ok", "test": "vitest", "e2e": "playwright test" },
-  "dependencies": { "react": "^19.0.0", "react-dom": "^19.0.0", "dexie": "^4.0.8", "zustand": "^5.0.0", "i18next": "^23.15.0", "react-i18next": "^15.0.0", "@civictrack/contracts-ts": "workspace:*" },
-  "devDependencies": { "vite": "^5.4.0", "@vitejs/plugin-react": "^4.3.0", "vite-plugin-pwa": "^0.20.5", "typescript": "^5.6.0", "vitest": "^2.1.0", "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0", "@playwright/test": "^1.48.0" } }

@@ -2,9 +2,8 @@
 Validation: payload must contain the required keys from EVENT_CONTRACT."""
 import json
 import uuid
-from collections.abc import Awaitable, Callable
-from datetime import UTC, datetime
-from typing import Any
+from datetime import datetime, timezone
+from typing import Any, Awaitable, Callable
 
 import redis.asyncio as aioredis
 from civictrack_contracts import EVENT_CONTRACT, EventName
@@ -33,7 +32,7 @@ async def publish(name: EventName, payload: dict[str, Any], trace_id: str | None
     try:
         return (await r.xadd(STREAM, {
             "name": name.value, "payload": json.dumps(payload, default=str), "event_id": str(uuid.uuid4()),
-            "occurred_at": datetime.now(UTC).isoformat(), "trace_id": trace_id or "",
+            "occurred_at": datetime.now(timezone.utc).isoformat(), "trace_id": trace_id or "",
         })).decode()
     finally:
         await r.aclose()
