@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@import "../design/tokens.css";
+
+body {
+  background: var(--sheet);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+/* tabular nums for data */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+/* soft card elevation without looking SaaS */
+.ct-card {
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--rule);
+  background: var(--sheet-raised);
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

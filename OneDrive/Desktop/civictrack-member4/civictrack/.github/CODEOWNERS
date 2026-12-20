@@ -1,0 +1,41 @@
+# Replace @M1_GITHUB ... @M4_GITHUB with real handles. Order matters: last match wins.
+*                                   @M1_GITHUB
+/contracts/                         @M1_GITHUB @M2_GITHUB @M3_GITHUB @M4_GITHUB
+/docs/                              @M1_GITHUB @M2_GITHUB @M3_GITHUB @M4_GITHUB
+/tests/contract/                    @M1_GITHUB @M2_GITHUB @M3_GITHUB @M4_GITHUB
+
+# ---- M1: Platform, Registry, Ticket Ops
+/services/api/app/main.py           @M1_GITHUB
+/services/api/app/core/             @M1_GITHUB
+/services/api/app/workers/          @M1_GITHUB
+/services/api/app/domains/registry/ @M1_GITHUB
+/services/api/app/domains/ticketing/ @M1_GITHUB
+/services/api/app/domains/channels/ @M1_GITHUB
+/services/api/migrations/versions/m1/ @M1_GITHUB
+/infra/                             @M1_GITHUB
+/scripts/                           @M1_GITHUB
+/docker-compose.yml                 @M1_GITHUB
+/Makefile                           @M1_GITHUB
+/.github/workflows/                 @M1_GITHUB
+
+# ---- M2: Belief, Verification, Audit
+/libs/ct_belief/                    @M2_GITHUB
+/libs/ct_synth/                     @M2_GITHUB
+/data/synthetic/                    @M2_GITHUB
+/services/api/app/domains/verification/ @M2_GITHUB
+/services/api/app/domains/audit/    @M2_GITHUB
+/services/api/app/domains/scoring/  @M2_GITHUB
+/services/api/migrations/versions/m2/ @M2_GITHUB
+
+# ---- M3: Spatial Intelligence, Decision Engine
+/libs/ct_engine/                    @M3_GITHUB
+/libs/ct_reach/                     @M3_GITHUB
+/libs/ct_flow/                      @M3_GITHUB
+/services/api/app/domains/reach/    @M3_GITHUB
+/services/api/app/domains/flow/     @M3_GITHUB
+/services/api/app/domains/decisions/ @M3_GITHUB
+/services/api/migrations/versions/m3/ @M3_GITHUB
+
+# ---- M4: Experience
+/apps/                              @M4_GITHUB
+/packages/                          @M4_GITHUB

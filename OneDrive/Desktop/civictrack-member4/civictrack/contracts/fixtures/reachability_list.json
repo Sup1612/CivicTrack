@@ -1,0 +1,2 @@
+[{"asset_id":"a5e7f1c0-1111-4222-8333-444455556666","reporting_reachability":0.18,"below_threshold":true,"best_fallback_channel":"sms","nearest_signal_spot":{"lon":77.4561,"lat":13.2269},"nearest_signal_spot_distance_m":640.0},
+ {"asset_id":"a5e7f1c0-1111-4222-8333-444455557777","reporting_reachability":0.82,"below_threshold":false,"best_fallback_channel":"qr_pwa","nearest_signal_spot":null,"nearest_signal_spot_distance_m":null}]

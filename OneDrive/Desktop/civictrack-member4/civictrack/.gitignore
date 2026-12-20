@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+node_modules/
+.next/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+data/raw/
+data/synthetic/seed-*/
+*.tif
+*.parquet
+.DS_Store

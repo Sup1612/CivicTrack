@@ -1,0 +1,20 @@
+{
+  "app.name": "CivicTrack",
+  "home.title": "ಏನು ಸಮಸ್ಯೆ?",
+  "home.subtitle": "ಮೂರು ಟ್ಯಾಪ್. ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿಯೂ ಕೆಲಸ.",
+  "fault.PUMP_FAILURE": "ಪಂಪ್",
+  "fault.POWER_FAILURE": "ವಿದ್ಯುತ್",
+  "fault.PAYMENT_MODULE": "ಪಾವತಿ",
+  "fault.FILTER_RO": "ಫಿಲ್ಟರ್",
+  "fault.SOURCE_DRY": "ನೀರಿಲ್ಲ",
+  "fault.OTHER": "ಇತರೆ",
+  "sent.title": "ಕಳುಹಿಸಲಾಗಿದೆ",
+  "sent.body": "ವರದಿ ಸಿಕ್ಕಿದೆ. ಧನ್ಯವಾದಗಳು.",
+  "offline.title": "ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ",
+  "offline.body": "ಸಿಗ್ನಲ್ ಬಂದಾಗ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.",
+  "offline.sms": "SMS ಮೂಲಕ ಕಳುಹಿಸಿ",
+  "offline.banner": "ಆಫ್‌ಲೈನ್ · ವರದಿಗಳು ಈ ಫೋನ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ",
+  "again": "ಮತ್ತೊಂದು ವರದಿ",
+  "works": "ಕೆಲಸ ಮಾಡುತ್ತಿದೆ",
+  "still_broken": "ಇನ್ನೂ ಹಾಳಾಗಿದೆ"
+}

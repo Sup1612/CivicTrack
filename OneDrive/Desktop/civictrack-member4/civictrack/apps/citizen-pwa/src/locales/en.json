@@ -1,0 +1,20 @@
+{
+  "app.name": "CivicTrack",
+  "home.title": "What's wrong?",
+  "home.subtitle": "Three taps. Works offline.",
+  "fault.PUMP_FAILURE": "Pump",
+  "fault.POWER_FAILURE": "Power",
+  "fault.PAYMENT_MODULE": "Payment",
+  "fault.FILTER_RO": "Filter",
+  "fault.SOURCE_DRY": "No water",
+  "fault.OTHER": "Other",
+  "sent.title": "Sent",
+  "sent.body": "Report received. Thank you.",
+  "offline.title": "Saved offline",
+  "offline.body": "Will send when you have signal.",
+  "offline.sms": "Send by SMS",
+  "offline.banner": "Offline · reports save on this phone",
+  "again": "Report another",
+  "works": "It's working",
+  "still_broken": "Still broken"
+}
