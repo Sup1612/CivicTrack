@@ -1,0 +1,19 @@
+# OWNER: M2. Changing alpha/beta/min_votes changes golden numbers quoted in M1 tests: announce in chat.
+alpha: 0.05              # max false-close probability
+beta: 0.10               # max false-reopen probability
+min_votes: 2.0           # minimum effective votes before a close is allowed
+p_claim_default: 0.70
+claim_prior_a: 7.0       # Beta(7,3) shrinkage on technician verified history
+claim_prior_b: 3.0
+silence_llr: -0.1        # per unanswered solicitation, weak and never positive
+silence_cap: 5
+flag_factors:
+  tech_linked: 0.25
+  reporter_linked: 0.5
+rater_class_priors:      # cold-start (tpr, fpr)
+  citizen: [0.80, 0.25]
+  water_mitra: [0.90, 0.15]
+  auditor: [0.97, 0.03]
+  satellite: [0.85, 0.15]
+  signal_device: [0.90, 0.15]
+prior_strength: 10.0

@@ -1,0 +1,197 @@
+{
+  "acceptance": {
+    "A10_risk_model_beats_random_and_oldest_pop_weighted": {
+      "note": "unweighted avoided days per visit is NOT better (the ranking targets populous assets by design)",
+      "passed": true,
+      "threshold": "risk_model > both",
+      "value": {
+        "oldest_first": 0.3490338875782292,
+        "random": 0.3104206881105207,
+        "risk_model": 0.702262747741771
+      }
+    },
+    "A11_failure_model_concordance_within_0.05_of_oracle_and_ge_0.55": {
+      "note": "oracle = ranking by the generator's true Weibull scale; the process itself caps concordance near 0.6",
+      "passed": true,
+      "threshold": "model >= oracle-0.05 and >= 0.55",
+      "value": {
+        "model": 0.5775336982141722,
+        "oracle": 0.5836959156548417
+      }
+    },
+    "A1_protocol_false_close_le_0.06": {
+      "note": "",
+      "passed": true,
+      "threshold": 0.06,
+      "value": 0.025797691785471828
+    },
+    "A2_protocol_median_votes_le_3": {
+      "note": "",
+      "passed": true,
+      "threshold": 3,
+      "value": 2.0
+    },
+    "A3_protocol_beats_claim_closes_nonoverlapping_ci": {
+      "note": "false-close ratio 8.24x",
+      "passed": true,
+      "threshold": "protocol upper < baseline lower",
+      "value": {
+        "baseline": [
+          0.19927095420257754,
+          0.2266177909389769
+        ],
+        "protocol": [
+          0.018852200916217775,
+          0.035210198192799746
+        ]
+      }
+    },
+    "A4_protocol_beats_single_reporter_nonoverlapping_ci": {
+      "note": "false-close ratio 2.68x",
+      "passed": true,
+      "threshold": "protocol upper < baseline lower",
+      "value": {
+        "baseline": [
+          0.05941331807580398,
+          0.08016331199280093
+        ],
+        "protocol": [
+          0.018852200916217775,
+          0.035210198192799746
+        ]
+      }
+    },
+    "A5a_protocol_not_worse_than_majority_in_any_scenario": {
+      "note": "",
+      "passed": true,
+      "threshold": "<= +0.005",
+      "value": {
+        "baseline": -0.0002730717154592714,
+        "collusion": -0.00012213091639891316,
+        "low_participation": 0.0023883967344102836,
+        "remote_spam": -0.03711360692698485
+      }
+    },
+    "A5b_protocol_beats_majority_under_remote_spam_nonoverlapping_ci": {
+      "note": "",
+      "passed": true,
+      "threshold": "protocol upper < majority lower",
+      "value": {
+        "majority": [
+          0.06434860434769057,
+          0.08619619453000649
+        ],
+        "protocol": [
+          0.02899852991858207,
+          0.04818144736262378
+        ]
+      }
+    },
+    "A5c_protocol_fewer_false_reopens_than_majority_baseline": {
+      "note": "",
+      "passed": true,
+      "threshold": "protocol < majority",
+      "value": {
+        "majority": 0.0328777244181751,
+        "protocol": 0.009235315847801994
+      }
+    },
+    "A6_protocol_ds_not_worse_than_protocol": {
+      "note": "",
+      "passed": true,
+      "threshold": "ds <= protocol + 0.005",
+      "value": {
+        "class_prior": 0.022972972972972974,
+        "ds": 0.020463847203274217
+      }
+    },
+    "A7_certificate_coverage_baseline_all_closures_ge_0.95": {
+      "note": "",
+      "passed": true,
+      "threshold": 0.95,
+      "value": 0.992
+    },
+    "A7_certificate_coverage_baseline_strict_design_all_closures_ge_0.95": {
+      "note": "",
+      "passed": true,
+      "threshold": 0.95,
+      "value": 0.987
+    },
+    "A7_certificate_coverage_baseline_strict_design_unverified_closures_ge_0.95": {
+      "note": "",
+      "passed": true,
+      "threshold": 0.95,
+      "value": 0.992
+    },
+    "A7_certificate_coverage_baseline_strict_design_verified_closures_ge_0.95": {
+      "note": "",
+      "passed": true,
+      "threshold": 0.95,
+      "value": 1.0
+    },
+    "A7_certificate_coverage_baseline_unverified_closures_ge_0.95": {
+      "note": "",
+      "passed": true,
+      "threshold": 0.95,
+      "value": 0.992
+    },
+    "A7_certificate_coverage_baseline_verified_closures_ge_0.95": {
+      "note": "",
+      "passed": true,
+      "threshold": 0.95,
+      "value": 1.0
+    },
+    "A7_certificate_coverage_collusion_all_closures_ge_0.95": {
+      "note": "",
+      "passed": true,
+      "threshold": 0.95,
+      "value": 0.99
+    },
+    "A7_certificate_coverage_collusion_unverified_closures_ge_0.95": {
+      "note": "",
+      "passed": true,
+      "threshold": 0.95,
+      "value": 0.964
+    },
+    "A7_certificate_coverage_collusion_verified_closures_ge_0.95": {
+      "note": "",
+      "passed": true,
+      "threshold": 0.95,
+      "value": 0.996
+    },
+    "A8_certificate_monotone_tightening": {
+      "note": "",
+      "passed": true,
+      "threshold": true,
+      "value": true
+    },
+    "A9a_collusion_fools_the_posterior (true false-verified rate > alpha)": {
+      "note": "",
+      "passed": true,
+      "threshold": "> 0.05",
+      "value": {
+        "baseline": 0.025602473407833923,
+        "collusion": 0.0727517738489067
+      }
+    },
+    "A9b_certificate_reflects_collusion (bound rises and still covers)": {
+      "note": "",
+      "passed": true,
+      "threshold": "bound up, coverage >= 0.95",
+      "value": {
+        "baseline_bound": 0.09117170378197999,
+        "collusion_bound": 0.15806336362625142,
+        "coverage": 0.996
+      }
+    }
+  },
+  "all_passed": true,
+  "seed": 42,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ]
+}
