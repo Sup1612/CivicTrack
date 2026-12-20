@@ -152,6 +152,7 @@ class VoteIn(CT):
     fpr: float = Field(gt=0, lt=1, description="P(says works | truly broken)")
     cluster_key: str | None = None
     integrity_weight: float = Field(default=1.0, ge=0, le=1)
+    flags: list[str] = Field(default_factory=list, description="M1 flags: tech_linked, reporter_linked, remote_origin, ...")
     t: datetime
 
 
@@ -161,6 +162,7 @@ class VerificationInput(CT):
     votes: list[VoteIn]
     alpha: float = Field(default=0.05, gt=0, lt=1, description="max false-close probability")
     beta: float = Field(default=0.10, gt=0, lt=1, description="max false-reopen probability")
+    n_unanswered_solicitations: int = Field(default=0, ge=0)
     window_ends_at: datetime
     now: datetime
 

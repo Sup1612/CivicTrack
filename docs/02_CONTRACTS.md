@@ -39,6 +39,10 @@ Key columns that cross boundaries:
 - `decision_cards(decision_id PK, module, problem, request jsonb, card jsonb, ledger_entry_seq, created_at)` – M3 writes; `ledger_entry_seq` comes from M1's `ledger.append()`.
 - `ledger_entries(seq PK, kind, ref_id, payload_bytes bytea, payload_hash, prev_hash, hash, created_at)` – M1 only; append via `Ledger` Protocol.
 - `audits(audit_id PK, ticket_id, stratum, audit_kind, population, sampled_at, audited_at, auditor_id, still_broken)` – M2 writes sampling rows; M1 updates **nothing** here: M1 posts the auditor's result to `POST /v1/audits/{id}/result` (M2 route) – see §4.
+- `verification_decisions(ticket_id PK, action, p_good, n_effective_votes, decided_at)` – M2's latest decision per ticket; supports idempotent event publication.
+- `audit_sample_runs(run_id PK, seed, fraction, as_of, n_pool, n_selected, ledger_ref)` – M2's reproducible audit-sampling record. `audit_certificates` and `audit_sample_runs` are additive M2 tables alongside the ownership list above.
+- M2 reads M1 `tickets` fields `paused_h`, `parts_wait_h`, `distance_m`, and `delay_hours` for technician scoring and delay-cause reporting. These are additive M1 columns; M2 never writes them.
+- Signal-check evidence is represented in M1's shared `evidence` table and must carry `value.signal_ok` (boolean) for the verification vote mapping; signal samples without that value are not interpreted as positive evidence.
 - `volunteer_tasks(id, kind, target_kind, target_id, geom, value_score, cost_est_inr, created_by_decision_id, status, assigned_to, completed_at)` – M1 writes (creates from M3 `voi.tasks_proposed` + from M2 `audit.sampled` as `closure_audit`).
 
 **Migrations**: per-member Alembic branch. `services/api/migrations/versions/m<N>/m<N>_<YYYYMMDDHHMM>_<slug>.py`, `branch_labels=("m<N>",)`. M2 and M3 base revisions `depends_on = "m1_202612150001_core"` (M1 ships it in Sprint 0 with tables above as empty DDL so everyone can reference foreign keys). Apply with `alembic upgrade heads`. Never edit a merged migration – add a new one.

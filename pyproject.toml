@@ -8,7 +8,7 @@ dependencies = []
 members = ["contracts/python", "libs/*", "services/api"]
 
 [dependency-groups]
-dev = ["pytest>=8", "pytest-asyncio>=0.23", "hypothesis>=6", "ruff>=0.6", "mypy>=1.11", "httpx>=0.27"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "aiosqlite>=0.20", "hypothesis>=6", "ruff>=0.6", "mypy>=1.11", "httpx>=0.27"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "libs", "services"]
@@ -29,4 +29,8 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
-ignore = ["E501"]
+ignore = ["E501", "E701", "E702", "E731", "E741", "B905"]   # compact multi-statement style is allowed; zip(strict=) optional
+
+[tool.ruff.lint.per-file-ignores]
+"services/api/app/domains/*/router.py" = ["B008"]      # FastAPI Depends()/Query() in defaults is the framework idiom
+"services/api/app/domains/verification/deps.py" = ["B008"]

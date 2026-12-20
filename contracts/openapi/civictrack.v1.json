@@ -1,6 +1,406 @@
 {
   "components": {
     "schemas": {
+      "AuditCertificate": {
+        "additionalProperties": false,
+        "properties": {
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "confidence": {
+            "default": 0.95,
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "ledger_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ledger Ref"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "n_audits": {
+            "minimum": 0.0,
+            "title": "N Audits",
+            "type": "integer"
+          },
+          "n_false_closures": {
+            "minimum": 0.0,
+            "title": "N False Closures",
+            "type": "integer"
+          },
+          "population": {
+            "$ref": "#/components/schemas/AuditPopulation"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "upper_bound": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Upper Bound",
+            "type": "number"
+          }
+        },
+        "required": [
+          "scope",
+          "population",
+          "n_audits",
+          "n_false_closures",
+          "upper_bound",
+          "method",
+          "computed_at"
+        ],
+        "title": "AuditCertificate",
+        "type": "object"
+      },
+      "AuditOut": {
+        "properties": {
+          "audit_id": {
+            "title": "Audit Id",
+            "type": "string"
+          },
+          "audit_kind": {
+            "title": "Audit Kind",
+            "type": "string"
+          },
+          "audited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audited At"
+          },
+          "population": {
+            "title": "Population",
+            "type": "string"
+          },
+          "sampled_at": {
+            "format": "date-time",
+            "title": "Sampled At",
+            "type": "string"
+          },
+          "still_broken": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Still Broken"
+          },
+          "stratum": {
+            "title": "Stratum",
+            "type": "string"
+          },
+          "ticket_id": {
+            "title": "Ticket Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "audit_id",
+          "ticket_id",
+          "stratum",
+          "audit_kind",
+          "population",
+          "sampled_at",
+          "audited_at",
+          "still_broken"
+        ],
+        "title": "AuditOut",
+        "type": "object"
+      },
+      "AuditPopulation": {
+        "enum": [
+          "all_closures",
+          "verified_closures",
+          "unverified_closures"
+        ],
+        "title": "AuditPopulation",
+        "type": "string"
+      },
+      "AuditResultIn": {
+        "additionalProperties": false,
+        "properties": {
+          "audited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audited At"
+          },
+          "still_broken": {
+            "title": "Still Broken",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "still_broken"
+        ],
+        "title": "AuditResultIn",
+        "type": "object"
+      },
+      "BeliefBatchIn": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BeliefRef"
+            },
+            "maxItems": 500,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "BeliefBatchIn",
+        "type": "object"
+      },
+      "BeliefBatchOut": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BeliefState"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "BeliefBatchOut",
+        "type": "object"
+      },
+      "BeliefObjectKind": {
+        "enum": [
+          "asset",
+          "edge",
+          "cell"
+        ],
+        "title": "BeliefObjectKind",
+        "type": "string"
+      },
+      "BeliefRef": {
+        "additionalProperties": false,
+        "properties": {
+          "object_id": {
+            "title": "Object Id",
+            "type": "string"
+          },
+          "object_kind": {
+            "title": "Object Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_kind",
+          "object_id"
+        ],
+        "title": "BeliefRef",
+        "type": "object"
+      },
+      "BeliefState": {
+        "additionalProperties": false,
+        "description": "p_good = P(asset working | evidence) | P(channel clear) | P(cell has signal).",
+        "properties": {
+          "ci_high": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ci High",
+            "type": "number"
+          },
+          "ci_low": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ci Low",
+            "type": "number"
+          },
+          "ledger_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ledger Ref"
+          },
+          "n_effective_votes": {
+            "minimum": 0.0,
+            "title": "N Effective Votes",
+            "type": "number"
+          },
+          "object_id": {
+            "title": "Object Id",
+            "type": "string"
+          },
+          "object_kind": {
+            "$ref": "#/components/schemas/BeliefObjectKind"
+          },
+          "p_good": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "P Good",
+            "type": "number"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_kind",
+          "object_id",
+          "p_good",
+          "ci_low",
+          "ci_high",
+          "n_effective_votes",
+          "updated_at"
+        ],
+        "title": "BeliefState",
+        "type": "object"
+      },
+      "BlockScoreOut": {
+        "properties": {
+          "block_id": {
+            "title": "Block Id",
+            "type": "string"
+          },
+          "mean_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Score"
+          },
+          "n_technicians": {
+            "title": "N Technicians",
+            "type": "integer"
+          },
+          "n_tickets": {
+            "title": "N Tickets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "block_id",
+          "n_technicians",
+          "n_tickets",
+          "mean_score"
+        ],
+        "title": "BlockScoreOut",
+        "type": "object"
+      },
+      "Candidate": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_id": {
+            "title": "Candidate Id",
+            "type": "string"
+          },
+          "cost_inr": {
+            "minimum": 0.0,
+            "title": "Cost Inr",
+            "type": "integer"
+          },
+          "group_id": {
+            "title": "Group Id",
+            "type": "string"
+          },
+          "harm": {
+            "default": 0.0,
+            "title": "Harm",
+            "type": "number"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CandidateKind"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          }
+        },
+        "required": [
+          "candidate_id",
+          "kind",
+          "cost_inr",
+          "group_id",
+          "label"
+        ],
+        "title": "Candidate",
+        "type": "object"
+      },
+      "CandidateKind": {
+        "enum": [
+          "preventive_visit",
+          "tower_site",
+          "culvert_bundle"
+        ],
+        "title": "CandidateKind",
+        "type": "string"
+      },
+      "DelayMixOut": {
+        "properties": {
+          "mix": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Mix",
+            "type": "object"
+          },
+          "panchayat_id": {
+            "title": "Panchayat Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "panchayat_id",
+          "mix"
+        ],
+        "title": "DelayMixOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -12,6 +412,143 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "PosteriorPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "n_effective_votes": {
+            "title": "N Effective Votes",
+            "type": "number"
+          },
+          "n_votes": {
+            "title": "N Votes",
+            "type": "integer"
+          },
+          "p_good": {
+            "title": "P Good",
+            "type": "number"
+          },
+          "t": {
+            "format": "date-time",
+            "title": "T",
+            "type": "string"
+          }
+        },
+        "required": [
+          "t",
+          "n_votes",
+          "p_good",
+          "n_effective_votes",
+          "action"
+        ],
+        "title": "PosteriorPoint",
+        "type": "object"
+      },
+      "RiskAssetOut": {
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "expected_downtime_days_if_fail": {
+            "title": "Expected Downtime Days If Fail",
+            "type": "number"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "risk_30d": {
+            "title": "Risk 30D",
+            "type": "number"
+          }
+        },
+        "required": [
+          "asset_id",
+          "model",
+          "risk_30d",
+          "expected_downtime_days_if_fail"
+        ],
+        "title": "RiskAssetOut",
+        "type": "object"
+      },
+      "SolicitationOut": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "number"
+          },
+          "rater_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rater Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rater_id",
+          "kind",
+          "priority",
+          "status"
+        ],
+        "title": "SolicitationOut",
+        "type": "object"
+      },
+      "TechnicianScoreOut": {
+        "properties": {
+          "block_id": {
+            "title": "Block Id",
+            "type": "string"
+          },
+          "expected_rate": {
+            "title": "Expected Rate",
+            "type": "number"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "observed_rate": {
+            "title": "Observed Rate",
+            "type": "number"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "technician_id": {
+            "title": "Technician Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "technician_id",
+          "block_id",
+          "n",
+          "observed_rate",
+          "expected_rate",
+          "score"
+        ],
+        "title": "TechnicianScoreOut",
         "type": "object"
       },
       "ValidationError": {
@@ -52,6 +589,72 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VerificationStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/PosteriorPoint"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "latest_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Action"
+          },
+          "latest_p_good": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest P Good"
+          },
+          "n_effective_votes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Effective Votes"
+          },
+          "solicitations": {
+            "items": {
+              "$ref": "#/components/schemas/SolicitationOut"
+            },
+            "title": "Solicitations",
+            "type": "array"
+          },
+          "ticket_id": {
+            "title": "Ticket Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "latest_action",
+          "latest_p_good",
+          "n_effective_votes",
+          "history",
+          "solicitations"
+        ],
+        "title": "VerificationStatus",
         "type": "object"
       }
     }
@@ -106,17 +709,77 @@
         ]
       }
     },
-    "/v1/audits/certificate": {
+    "/v1/audits": {
       "get": {
-        "operationId": "get_certificate_v1_audits_certificate_get",
+        "operationId": "list_audits_v1_audits_get",
         "parameters": [
           {
             "in": "query",
-            "name": "scope",
-            "required": true,
+            "name": "stratum",
+            "required": false,
             "schema": {
-              "title": "Scope",
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stratum"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pending_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Pending Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
             }
           }
         ],
@@ -124,7 +787,13 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AuditOut"
+                  },
+                  "title": "Response List Audits V1 Audits Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -140,9 +809,253 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Get Certificate",
+        "summary": "List Audits",
         "tags": [
           "audit"
+        ]
+      }
+    },
+    "/v1/audits/certificate": {
+      "get": {
+        "description": "Anytime-valid 95% upper bound on the false-closure rate. Only audit_kind='random' audits count.",
+        "operationId": "certificate_v1_audits_certificate_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scope",
+            "required": true,
+            "schema": {
+              "pattern": "^(panchayat|block|district):[\\w\\-.]+$",
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "population",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AuditPopulation",
+              "default": "all_closures"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditCertificate"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Certificate",
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/v1/audits/{audit_id}/result": {
+      "post": {
+        "operationId": "post_result_v1_audits__audit_id__result_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditResultIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Result",
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/v1/belief/batch": {
+      "post": {
+        "operationId": "belief_batch_v1_belief_batch_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeliefBatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeliefBatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Belief Batch",
+        "tags": [
+          "verification"
         ]
       }
     },
@@ -155,8 +1068,7 @@
             "name": "object_kind",
             "required": true,
             "schema": {
-              "title": "Object Kind",
-              "type": "string"
+              "$ref": "#/components/schemas/BeliefObjectKind"
             }
           },
           {
@@ -167,13 +1079,47 @@
               "title": "Object Id",
               "type": "string"
             }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
           }
         ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/BeliefState"
+                }
               }
             },
             "description": "Successful Response"
@@ -275,6 +1221,484 @@
         ]
       }
     },
+    "/v1/risk/assets": {
+      "get": {
+        "operationId": "risk_assets_v1_risk_assets_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 500,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RiskAssetOut"
+                  },
+                  "title": "Response Risk Assets V1 Risk Assets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Risk Assets",
+        "tags": [
+          "scoring"
+        ]
+      }
+    },
+    "/v1/risk/preventive-candidates": {
+      "get": {
+        "description": "Candidate-shaped rows (kind=preventive_visit) that M3's engine optimises. M2 does NOT run the optimiser.",
+        "operationId": "preventive_candidates_v1_risk_preventive_candidates_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "district_id",
+            "required": true,
+            "schema": {
+              "title": "District Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 500,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Candidate"
+                  },
+                  "title": "Response Preventive Candidates V1 Risk Preventive Candidates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preventive Candidates",
+        "tags": [
+          "scoring"
+        ]
+      }
+    },
+    "/v1/scores/blocks/{block_id}": {
+      "get": {
+        "operationId": "block_scores_v1_scores_blocks__block_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "block_id",
+            "required": true,
+            "schema": {
+              "title": "Block Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockScoreOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Block Scores",
+        "tags": [
+          "scoring"
+        ]
+      }
+    },
+    "/v1/scores/panchayats/{panchayat_id}/delay-cause-mix": {
+      "get": {
+        "operationId": "delay_cause_mix_v1_scores_panchayats__panchayat_id__delay_cause_mix_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "panchayat_id",
+            "required": true,
+            "schema": {
+              "title": "Panchayat Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DelayMixOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delay Cause Mix",
+        "tags": [
+          "scoring"
+        ]
+      }
+    },
+    "/v1/scores/technicians/ranking": {
+      "get": {
+        "description": "Per-person league table: ADMIN only, and only technicians who consented to publication.",
+        "operationId": "ranking_v1_scores_technicians_ranking_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "block_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Block Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TechnicianScoreOut"
+                  },
+                  "title": "Response Ranking V1 Scores Technicians Ranking Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ranking",
+        "tags": [
+          "scoring"
+        ]
+      }
+    },
+    "/v1/scores/technicians/{technician_id}": {
+      "get": {
+        "operationId": "technician_score_v1_scores_technicians__technician_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "technician_id",
+            "required": true,
+            "schema": {
+              "title": "Technician Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TechnicianScoreOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Technician Score",
+        "tags": [
+          "scoring"
+        ]
+      }
+    },
     "/v1/tickets/{ticket_id}": {
       "get": {
         "operationId": "get_ticket_v1_tickets__ticket_id__get",
@@ -312,6 +1736,80 @@
         "summary": "Get Ticket",
         "tags": [
           "ticketing"
+        ]
+      }
+    },
+    "/v1/verification/{ticket_id}": {
+      "get": {
+        "operationId": "verification_status_v1_verification__ticket_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verification Status",
+        "tags": [
+          "verification"
         ]
       }
     }
