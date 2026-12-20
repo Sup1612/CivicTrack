@@ -1,6 +1,7 @@
 """OWNER: M3. REACH use cases: coverage, calibration, reachability and signal samples."""
 
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 import numpy as np
@@ -37,7 +38,7 @@ def coarsen(sample: SignalSampleIn) -> tuple[SignalSampleIn, str]:
 
 
 def as_evidence(sample: SignalSampleIn, cell_id: str) -> EvidenceIn:
-    """What M2 gets to see. It carries the coarse place and time only."""
+    """What M2 gets to see. It carries the coarse place and time only. M1 needs the consent id, also to erase it."""
     readings = sample.model_dump(
         mode="json", include={"operator", "tech", "rsrp_dbm", "bars_reported", "rtt_ms", "effective_type", "device_class"}
     )
@@ -49,11 +50,11 @@ def as_evidence(sample: SignalSampleIn, cell_id: str) -> EvidenceIn:
         geom=sample.geom,
         gps_accuracy_m=sample.gps_accuracy_m,
         t=sample.t,
-        value={k: v for k, v in readings.items() if v is not None},
+        value={"consent_id": str(sample.consent_id), **{k: v for k, v in readings.items() if v is not None}},
     )
 
 
-async def ingest_sample(raw: SignalSampleIn) -> bool:
+async def ingest_sample(raw: SignalSampleIn, user: Any = None) -> bool:
     """Store one sample and hand it to M1 as evidence, or do neither. False for a repeated client_event_id."""
     sample, cell_id = coarsen(raw)
     async with platform.transaction() as db:
@@ -62,8 +63,16 @@ async def ingest_sample(raw: SignalSampleIn) -> bool:
         works = platform.sample_to_vote()(sample) == Vote.WORKS
         if not await repo.add_sample(db, sample, cell_id, works):
             return False
-        await platform.record_evidence(as_evidence(sample, cell_id))  # an error here also undoes the stored row
+        await platform.record_evidence(as_evidence(sample, cell_id), db, user)  # an error here also undoes the stored row
     return True
+
+
+async def forget_samples(consent_id: UUID) -> int:
+    """Erase place and time of all samples of a withdrawn consent. Returns how many were changed."""
+    async with platform.transaction() as db:
+        if not await repo.consent_is_revoked(db, consent_id):
+            raise ValueError("this consent has not been withdrawn")
+        return await repo.forget_consent(db, consent_id)
 
 
 async def update_coverage(district_id: str) -> None:

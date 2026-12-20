@@ -57,7 +57,7 @@ async def main():
         await connection.run_sync(go)
 asyncio.run(main())
 """
-# Only the columns named in docs/02_CONTRACTS.md. decision_cards is here to prove that our migration copes with it.
+# Copied from M1's branch: its versions of our tables, which our migration must cope with.
 M1_CORE = '''
 from alembic import op
 revision, down_revision, branch_labels, depends_on = "m1_202612150001_core", None, ("m1",), None
@@ -67,12 +67,38 @@ def upgrade():
         "CREATE TABLE consents (id uuid PRIMARY KEY, purpose text, revoked_at timestamptz)",
         "CREATE TABLE belief_states (object_kind text, object_id text, p_good float8, ci_low float8, ci_high float8,"
         " n_effective_votes float8, updated_at timestamptz, ledger_ref text, PRIMARY KEY (object_kind, object_id))",
-        "CREATE TABLE decision_cards (decision_id uuid PRIMARY KEY, module text, problem text, request jsonb,"
-        " card jsonb, ledger_entry_seq bigint, created_at timestamptz)",
+        "CREATE TABLE habitations (id varchar(80) PRIMARY KEY, pop integer, deprivation_idx double precision,"
+        " panchayat_id varchar(64), block_id varchar(64), geom geometry(Geometry,4326))",
+        "CREATE TABLE asset_context (asset_id uuid PRIMARY KEY REFERENCES assets(id), pop_served double precision,"
+        " deprivation_idx double precision, reporting_reachability double precision, best_fallback_channel varchar(24),"
+        " nearest_signal_spot geometry(Point,4326), nearest_signal_spot_distance_m double precision,"
+        " updated_at timestamptz NOT NULL DEFAULT now())",
+        "CREATE TABLE demand_cells (cell_id varchar(40) PRIMARY KEY, w double precision, geom geometry(Geometry,4326))",
+        "CREATE TABLE towers (id varchar(80) PRIMARY KEY, operator varchar(40), tech varchar(10), source varchar(40),"
+        " conf double precision, geom geometry(Point,4326))",
+        "CREATE TABLE candidate_sites (id varchar(80) PRIMARY KEY, cost_inr integer, block_id varchar(64),"
+        " geom geometry(Point,4326))",
+        "CREATE TABLE coverage_cells (cell_id varchar(40) NOT NULL, operator varchar(40) NOT NULL, tech varchar(10),"
+        " p_model double precision, geom geometry(Geometry,4326), PRIMARY KEY (cell_id, operator))",
+        "CREATE TABLE signal_samples (id uuid PRIMARY KEY, client_event_id varchar(120) UNIQUE, consent_id uuid"
+        " REFERENCES consents(id), cell_id varchar(40), t timestamptz, operator varchar(40), tech varchar(10),"
+        " rsrp_dbm double precision, bars_reported integer, rtt_ms double precision, effective_type varchar(10),"
+        " device_class varchar(20), asset_id uuid, geom geometry(Point,4326))",
+        "CREATE TABLE flow_nodes (id varchar(80) PRIMARY KEY, kind varchar(16), storage_m3 double precision,"
+        " geom geometry(Point,4326))",
+        "CREATE TABLE flow_edges (id uuid PRIMARY KEY, src varchar(80) REFERENCES flow_nodes(id),"
+        " dst varchar(80) REFERENCES flow_nodes(id), capacity_q double precision, recon_conf double precision,"
+        " geom geometry(LineString,4326))",
+        "CREATE TABLE decision_cards (decision_id uuid PRIMARY KEY, module varchar(10), problem varchar(30), request jsonb,"
+        " card jsonb, ledger_entry_seq integer, created_at timestamptz NOT NULL DEFAULT now())",
+        "CREATE TABLE scenario_runs (id uuid PRIMARY KEY, decision_id uuid REFERENCES decision_cards(decision_id),"
+        " n_scenarios integer, seed integer, created_at timestamptz NOT NULL DEFAULT now())",
     ):
         op.execute(sql)
 def downgrade():
-    for table in ("decision_cards", "belief_states", "consents", "assets"):
+    for table in ("scenario_runs", "decision_cards", "flow_edges", "flow_nodes", "signal_samples", "coverage_cells",
+                  "candidate_sites", "towers", "demand_cells", "asset_context", "habitations", "belief_states",
+                  "consents", "assets"):
         op.execute(f"DROP TABLE {table}")
 '''
 
@@ -104,9 +130,8 @@ def migrated(tmp_path_factory):
     assert query(ours)[0][0] == 0
 
 
-@pytest.fixture(scope="module")
-def district(migrated):
-    """The made-up test district, written into the tables."""
+def fill_district(assets_sql="INSERT INTO assets VALUES (:i, ST_SetSRID(ST_MakePoint(:lon, :lat), 4326), 'block-01')"):
+    """Write the made-up test district into the tables."""
     world = make_world(n_candidates=12)
     grid, demand = world.terrain.grid, world.demand
     x, y = grid.centres()
@@ -142,13 +167,19 @@ def district(migrated):
     for c in world.candidates:
         query(
             "INSERT INTO candidate_sites (id, district_id, block_id, label, origin, site_type, geom, cost_inr) VALUES"
-            " (:i, :d, :b, :i, 'hilltop', 'new_small', ST_SetSRID(ST_MakePoint(:lon, :lat), 4326), :c)",
+            " (:i, :d, :b, CAST(:i AS varchar), 'hilltop', 'new_small', ST_SetSRID(ST_MakePoint(:lon, :lat), 4326), :c)",
             i=c.site.site_id, d=D, b=c.block_id, c=c.cost_inr,
             **{k: w[0] for k, w in places(c.site.x_m, c.site.y_m).items()},
         )  # fmt: skip
     for cell in v[:8]:
-        query("INSERT INTO assets VALUES (:i, ST_SetSRID(ST_MakePoint(:lon, :lat), 4326), 'block-01')", i=uuid4(),
+        query(assets_sql, i=uuid4(),
               **{k: w[0] for k, w in places(x[cell], y[cell]).items()})  # fmt: skip
+    return world
+
+
+@pytest.fixture(scope="module")
+def district(migrated):
+    world = fill_district()
     for consent, revoked in ((CONSENT, "NULL"), (REVOKED, "now()")):
         query(f"INSERT INTO consents VALUES (:i, 'signal_sample', {revoked})", i=consent)
     return world
@@ -169,9 +200,12 @@ def stand_ins(monkeypatch):
     monkeypatch.setattr(platform.m3_settings, "live", True)
     monkeypatch.setattr(platform, "engine", lambda: create_async_engine(URL, poolclass=NullPool))
     monkeypatch.setattr(platform, "publisher", lambda: publish)
-    monkeypatch.setattr(platform, "_ledger", FakeLedger())
+    ledger = FakeLedger()
+    monkeypatch.setattr(platform, "get_ledger", lambda: ledger)
+    for guard in (platform.signed_in, platform.staff, platform.officer, platform.staff_or_stub):
+        monkeypatch.setitem(app.dependency_overrides, guard, lambda: None)
     monkeypatch.setattr(platform, "belief_sampler", Sampler)
-    monkeypatch.setattr(platform, "record_evidence", lambda e: asyncio.sleep(0, evidence.append(e)))
+    monkeypatch.setattr(platform, "record_evidence", lambda e, db, user: asyncio.sleep(0, evidence.append(e)))
     vote = lambda s: Vote.WORKS if (s.bars_reported or 0) >= 2 else Vote.BROKEN  # noqa: E731
     monkeypatch.setattr(platform, "sample_to_vote", lambda: vote)
     decisions.get_service.cache_clear()
@@ -216,7 +250,7 @@ async def test_map_layers_and_tiles(district, stand_ins):
             await db.execute(text(f"SELECT * FROM tiles_{view} LIMIT 1"))
 
 
-async def test_signal_sample_rules(district, stand_ins):
+async def test_signal_sample_rules(district, stand_ins, monkeypatch):
     _, evidence = stand_ins
     lon, lat = (float(v) for v in to_lonlat(706_012, 1_466_018))
     body = dict(client_event_id="sample-0001", geom={"lon": lon, "lat": lat}, t="2026-12-19T10:44:31Z",
@@ -234,15 +268,20 @@ async def test_signal_sample_rules(district, stand_ins):
         assert len(rows) == 1 and rows[0]["t_bucket"].minute == 30 and rows[0]["lon"] != lon
         assert not any("user" in k or "rater" in k or "phone" in k for k in rows[0])
 
-    async def broken(_):
+    async def broken(*_):
         raise RuntimeError
 
-    platform.record_evidence = broken  # monkeypatch restores it
+    monkeypatch.setattr(platform, "record_evidence", broken)
     with pytest.raises(RuntimeError):
         await api.post("/reach/signal-samples", json={**body, "client_event_id": "sample-0002"})
     async with platform.transaction() as db:
         assert await db.scalar(text("SELECT count(*) FROM signal_samples")) == 1  # nothing half-stored
-        assert await repo.forget_consent(db, CONSENT) == 1
+    forget = {"params": {"consent_id": str(CONSENT)}}
+    assert (await api.delete("/reach/signal-samples", **forget)).status_code == 409  # consent is still valid
+    async with platform.transaction() as db:
+        await db.execute(text("UPDATE consents SET revoked_at = now() WHERE id = :c"), {"c": CONSENT})
+    assert (await api.delete("/reach/signal-samples", **forget)).status_code == 204
+    async with platform.transaction() as db:
         left = (await db.execute(text("SELECT geom, t_bucket, cell_id FROM signal_samples"))).one()
         assert left == (None, None, None)
 

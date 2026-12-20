@@ -1,42 +1,27 @@
-"""OWNER: M3. Background jobs. M1's celery_app finds this file and reads BEAT_SCHEDULE."""
+"""OWNER: M3. Background jobs. M1's celery_app turns every function named *_job into the task "reach.<name>"."""
 
-import asyncio
-
-from celery import shared_task
 from sqlalchemy import text
 
 from app.domains.reach import platform, service
 
 
-@shared_task(name="reach.reach_pipeline_job")
-def reach_pipeline_job(district_id: str) -> None:
+async def reach_pipeline_job(district_id: str) -> None:
     """New towers or terrain: predict signal, apply field samples if there are enough, refresh reachability."""
-
-    async def run() -> None:
-        await service.update_coverage(district_id)
-        await service.calibrate(district_id)
-        await service.update_reachability(district_id)
-
-    asyncio.run(run())
+    await service.update_coverage(district_id)
+    await service.calibrate(district_id)
+    await service.update_reachability(district_id)
 
 
-@shared_task(name="reach.calibration_job")
-def calibration_job() -> None:
+async def calibration_job() -> None:
     """Nightly, for every district. Starts from the plain model again so corrections never pile up."""
-    for district_id in asyncio.run(_districts()):
-        reach_pipeline_job(district_id)
+    for district_id in await _districts():
+        await reach_pipeline_job(district_id)
 
 
-@shared_task(name="reach.reachability_job")
-def reachability_job(district_id: str) -> None:
-    asyncio.run(service.update_reachability(district_id))
-
-
-@shared_task(name="reach.reachability_all_job")
-def reachability_all_job() -> None:
-    """Hourly. Picks up new beliefs about cells and new assets without reacting to every single event."""
-    for district_id in asyncio.run(_districts()):
-        reachability_job(district_id)
+async def reachability_job(district_id: str | None = None) -> None:
+    """Hourly for all districts. Picks up new beliefs about cells and new assets."""
+    for d in [district_id] if district_id else await _districts():
+        await service.update_reachability(d)
 
 
 async def _districts() -> list[str]:
@@ -46,5 +31,5 @@ async def _districts() -> list[str]:
 
 BEAT_SCHEDULE = {
     "reach-calibration-nightly": {"task": "reach.calibration_job", "schedule": 24 * 3600.0},
-    "reach-reachability-hourly": {"task": "reach.reachability_all_job", "schedule": 3600.0},
+    "reach-reachability-hourly": {"task": "reach.reachability_job", "schedule": 3600.0},
 }

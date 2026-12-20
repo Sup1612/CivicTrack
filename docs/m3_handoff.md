@@ -1,6 +1,7 @@
 # M3 handoff: what the other members need to know
-M3's libraries, routes, migration and tests are in place. The API was tested on a real PostGIS database with stand-ins for the
-M1 and M2 parts listed below. IT-07 to IT-10 have not been run.
+M3's libraries, routes, migration and tests are in place. On 2026-12-20 they were tested on a real PostGIS database together
+with branch `M1` (commit `64aad5f`): migrations, login, ledger, evidence, outbox and job discovery, with the migration fix
+below. Only M2's `sample_to_vote` was a stand-in. IT-07 to IT-10 have not been run.
 
 **Switch:** M3 routes use the database only with `CT_M3_LIVE=true`. Without it `/v1/decisions/{id}` and
 `/v1/reach/reachability` still return the sample data (`X-CT-Stub: 1`) and all other M3 routes answer 503.
@@ -8,18 +9,19 @@ M1 and M2 parts listed below. IT-07 to IT-10 have not been run.
 ## Member 1 (platform)
 | Needed | Exact expectation |
 |---|---|
-| Core migration | revision `m1_202612150001_core`, with `assets(id uuid, geom Point 4326)` and `consents(id uuid, purpose, revoked_at)`; also M2's `belief_states`. Our migration adds missing M3 tables and columns by itself. Existing primary keys must match: `cell_id`, `asset_id`, `decision_id`, `id`, and `(cell_id, operator, service)` for `coverage_cells` |
+| **Please fix: core migration** | `alembic upgrade heads` fails on branch `M1`: "cannot insert multiple commands into a prepared statement". asyncpg accepts one command per `op.execute`, so split the SQL blocks at each `;` (also in `downgrade`, where some lines hold two commands) |
+| Our tables | our migration runs after `m1_202612150001_core`. It adds our columns, adds `service` to the key of `coverage_cells`, widens some `varchar`/`integer` columns and gives `signal_samples`, `flow_edges` and `scenario_runs` a default `id` |
 | Alembic names | a revision id may have **at most 32 characters** |
-| Ledger | call `app.domains.reach.platform.set_ledger(...)` at start-up. `POST /v1/decisions` answers 503 until then |
-| Evidence | `record_evidence(EvidenceIn)` in `app/domains/channels/ingest.py`, safe to repeat with the same `client_event_id` |
-| Login | M3 routes have **no login check yet**. Do not expose them publicly before your role and device checks exist |
-| Jobs | load `domains/*/jobs.py`; ours has `BEAT_SCHEDULE` (nightly calibration, hourly reachability) |
+| Ledger | connected: we call `ledger_session()`. 503 while it is missing |
+| Evidence | connected: we call `record_evidence(ev, session=..., principal=...)` inside our transaction, with `consent_id` in `ev.value`. Your `evidence.added` event is saved in the same transaction |
+| Login | connected: staff may read; dispatchers, panchayat and district officers and admins may start decisions; anyone signed in may send signal samples. Districts are **not** checked: a user can read every district |
+| Jobs | connected: `reach.reach_pipeline_job(district_id)`, `reach.calibration_job` (nightly), `reach.reachability_job` (hourly) |
 | Boot test | `test_app_boot.py` demands `X-CT-Stub` on two M3 routes. Remove those two lines when `CT_M3_LIVE` becomes the default |
-| Consent withdrawn | call `app.domains.reach.repository.forget_consent(db, consent_id)`; a route needs a contract entry first |
+| Consent withdrawn | after `POST /v1/consents/{id}/revoke`, call `DELETE /v1/reach/signal-samples?consent_id=`. It answers 204, or 409 if the consent is still valid. Nobody calls it automatically yet |
 | Decision hash | the ledger payload is the card **without** `ledger_ref`; the stored card then gets `ledger:<seq>` |
 | Scripts | `verify_member.sh` is not executable and searches for `@m3`, which breaks with real GitHub names; `IT_*.py` files are not collected by pytest's default pattern |
 | Memory | a full district (200 000 cells) needs about 9 GB in the API process |
-| Shared files | `uv.lock` now includes scikit-learn (with joblib and threadpoolctl) for `ct_reach` |
+| Shared files | both branches change `uv.lock` and `contracts/openapi/civictrack.v1.json`. Whoever merges second runs `uv lock` and `uv run python scripts/export_openapi.py` and commits both files |
 
 ## Member 2 (belief)
 | Needed | Exact expectation |
@@ -36,6 +38,7 @@ M1 and M2 parts listed below. IT-07 to IT-10 have not been run.
 - `objective_variant`: `people_and_facilities` or `village_count` for towers; `people_and_facilities` or `water_security` for cascades.
 - `greedy_vs_exact_gap` can be null, and then the baseline `exact_ilp` is missing. Show "not proven", not 0%.
 - Always show `disclaimer`. Say "unverified gap", never "no coverage". Tower costs are placeholders.
+- With `CT_M3_LIVE=true` all M3 routes need `Authorization: Bearer <token>`: 401 without it, 403 for the wrong role.
 - `POST /v1/reach/signal-samples`: 201 stored, 200 duplicate, 403 no valid consent. Offline retries with the same `client_event_id` are safe.
 - `GET /v1/reach/{gap-map,towers,candidates,habitations}?district_id=` return GeoJSON. `GET /v1/decisions/voi/tasks?district_id=` lists the next checks.
 - Tiles: `tiles_gap` (a function that merges cells when zoomed out), `tiles_towers`, `tiles_candidates`, `tiles_habitations`, `tiles_blind_spots`, `tiles_flow_edges`.

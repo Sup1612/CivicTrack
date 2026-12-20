@@ -345,6 +345,13 @@ async def consent_is_valid(db: AsyncConnection, consent_id: UUID) -> bool:
     return found is not None
 
 
+async def consent_is_revoked(db: AsyncConnection, consent_id: UUID) -> bool:
+    found = await db.scalar(
+        text("SELECT 1 FROM consents WHERE id = :c AND revoked_at IS NOT NULL"), {"c": consent_id}
+    )
+    return found is not None
+
+
 async def add_sample(db: AsyncConnection, sample: SignalSampleIn, cell_id: str, works: bool | None) -> bool:
     """Store an already coarsened sample. False if this client_event_id is known."""
     stored = await db.scalar(

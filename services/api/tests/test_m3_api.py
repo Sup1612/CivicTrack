@@ -65,6 +65,8 @@ class World:
         sources = {PROBLEM: Source(self._fingerprint, self._load)}
         self.service = DecisionService(self.store, lambda: self.ledger, self._publish, sources)
         monkeypatch.setattr(platform.m3_settings, "live", True)
+        for guard in (platform.staff, platform.officer, platform.staff_or_stub):
+            monkeypatch.setitem(app.dependency_overrides, guard, lambda: None)
         monkeypatch.setitem(app.dependency_overrides, decisions.get_service, lambda: self.service)
         self.client = httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://test/v1")
 
@@ -155,11 +157,22 @@ async def test_missing_teammate_parts_are_reported(monkeypatch):
     client = httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://test/v1")
     for path in ("/reach/gap-map?district_id=d", "/flow/graph?district_id=d", "/decisions/voi/tasks?district_id=d"):
         assert (await client.get(path)).status_code == 503
-    monkeypatch.setattr(platform, "_ledger", None)
-    with pytest.raises(platform.NotReady, match="Ledger"):
-        platform.get_ledger()
     with pytest.raises(platform.NotReady, match="M9"):
         platform._teammate("app.domains.channels.nothing", "x", "M9")
+
+
+async def test_no_access_without_login(monkeypatch):
+    """Switched on: 401 from M1's login, or 503 while that does not exist. Never data."""
+    monkeypatch.setattr(platform.m3_settings, "live", True)
+    client = httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://test/v1")
+    paths = [p for p in app.openapi()["paths"] if p.startswith(("/v1/reach", "/v1/flow", "/v1/decisions"))]
+    assert len(paths) == 10
+    for path in paths:
+        for method in app.openapi()["paths"][path]:
+            url = path.removeprefix("/v1").replace("{layer}", "towers").replace("{decision_id}", str(uuid4()))
+            url = url.replace("{edge_id}", str(uuid4())) + "?district_id=d&budget_inr=1&consent_id=" + str(uuid4())
+            reply = await client.request(method, url)
+            assert reply.status_code in (401, 503), (method, url, reply.status_code)
 
 
 def test_samples_are_coarsened():
@@ -175,7 +188,7 @@ def test_samples_are_coarsened():
     assert again.geom.lon == pytest.approx(sample.geom.lon) and same_cell == cell_id
     evidence = service.as_evidence(sample, cell_id)
     assert evidence.cell_id == cell_id and evidence.rater_id is None and evidence.geom == sample.geom
-    assert "consent" not in evidence.model_dump_json()
+    assert evidence.value["consent_id"] == str(raw.consent_id)  # M1 needs it to erase the place later
 
 
 def test_runs_do_not_overlap(world):

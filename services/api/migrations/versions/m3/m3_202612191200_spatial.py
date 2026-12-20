@@ -1,8 +1,9 @@
 """M3 tables and map layers.
 
 M1's core migration may already have created some of these tables with a few agreed columns. So every table is
-created only if it is missing, and every column is added only if it is missing. Tables created here carry a comment,
-and only those are dropped again on downgrade.
+created only if it is missing, and every column is added only if it is missing. Columns that M1 made shorter or
+optional get our type and default. Tables created here carry a comment, and only those are dropped again on
+downgrade; M1's tables keep the extra columns until M1's own downgrade drops them.
 """
 
 from alembic import op
@@ -73,8 +74,8 @@ TABLES: dict[str, tuple[str, dict[str, str]]] = {
         "module": "text", "problem": "text", "district_id": "text", "request": "jsonb", "card": "jsonb",
         "ledger_entry_seq": "bigint", "status": "text NOT NULL DEFAULT 'ready'", "error": "text", "created_at": NOW,
     }),
-    "scenario_runs": ("decision_id uuid PRIMARY KEY", {
-        "scenario_key": "text", "n_scenarios": "int", "seed": "bigint", "seconds": "float8", "created_at": NOW,
+    "scenario_runs": ("id uuid PRIMARY KEY DEFAULT gen_random_uuid()", {
+        "decision_id": "uuid", "scenario_key": "text", "n_scenarios": "int", "seed": "bigint", "seconds": "float8", "created_at": NOW,
     }),
 }  # fmt: skip
 
@@ -131,6 +132,17 @@ SELECT ST_AsMVT(shapes, 'tiles_gap') FROM shapes WHERE geom IS NOT NULL
 $$"""
 
 
+def _match_existing_column(table: str, name: str, kind: str) -> None:
+    """Widen a column M1 created (varchar -> text, integer -> bigint) and give it our default."""
+    sql_type = kind.split(" ")[0]
+    if sql_type in ("text", "bigint"):
+        op.execute(f"ALTER TABLE {table} ALTER COLUMN {name} TYPE {sql_type}")
+    if " NOT NULL DEFAULT " in kind:
+        default = kind.split(" NOT NULL DEFAULT ")[1]
+        op.execute(f"UPDATE {table} SET {name} = {default} WHERE {name} IS NULL")
+        op.execute(f"ALTER TABLE {table} ALTER COLUMN {name} SET DEFAULT {default}, ALTER COLUMN {name} SET NOT NULL")
+
+
 def upgrade() -> None:
     for table, (key, columns) in TABLES.items():
         op.execute(
@@ -139,6 +151,13 @@ def upgrade() -> None:
         )
         for name, kind in columns.items():
             op.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {name} {kind}")
+            _match_existing_column(table, name, kind)
+    for table in ("signal_samples", "flow_edges", "scenario_runs"):
+        op.execute(f"ALTER TABLE {table} ALTER COLUMN id SET DEFAULT gen_random_uuid()")
+    # One row per service (calls and SMS, or internet), so the service belongs to the key.
+    op.execute("UPDATE coverage_cells SET service = 'basic' WHERE service IS NULL")
+    op.execute("ALTER TABLE coverage_cells DROP CONSTRAINT IF EXISTS coverage_cells_pkey")
+    op.execute("ALTER TABLE coverage_cells ADD PRIMARY KEY (cell_id, operator, service)")
     op.execute("CREATE UNIQUE INDEX IF NOT EXISTS m3_signal_samples_event ON signal_samples (client_event_id)")
     for name, target in INDEXES.items():
         op.execute(f"CREATE INDEX IF NOT EXISTS {name} ON {target}")

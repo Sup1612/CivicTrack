@@ -13,7 +13,7 @@ from app.domains.flow.schemas import EdgeOut, GraphOut, SimulateIn, SimulateOut
 from app.domains.reach import platform
 from app.domains.reach.repository import NoData
 
-router = APIRouter(prefix="/flow", tags=["flow"], dependencies=[Depends(platform.require_live)])
+router = APIRouter(prefix="/flow", tags=["flow"], dependencies=[Depends(platform.staff)])
 
 
 @router.get("/graph")

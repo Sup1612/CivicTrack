@@ -1,6 +1,7 @@
 """OWNER: M3. Domain: reach. Paths and shapes per docs/02_CONTRACTS.md."""
 
-from typing import Literal
+from typing import Annotated, Any, Literal
+from uuid import UUID
 
 from civictrack_contracts.models import ReachabilityItem, SignalSampleIn
 from ct_reach.config import load
@@ -15,7 +16,9 @@ router = APIRouter(prefix="/reach", tags=["reach"])
 Layer = Literal["gap-map", "towers", "candidates", "habitations"]
 
 
-@router.get("/reachability", response_model=list[ReachabilityItem])
+@router.get(
+    "/reachability", response_model=list[ReachabilityItem], dependencies=[Depends(platform.staff_or_stub)]
+)
 async def reachability(district_id: str):
     """Blind spots first."""
     if not platform.m3_settings.live:
@@ -24,10 +27,12 @@ async def reachability(district_id: str):
         return await repo.list_reachability(db, district_id, load("criticality")["reachability_threshold"])
 
 
-@router.post("/signal-samples", status_code=201, dependencies=[Depends(platform.require_live)])
-async def add_signal_sample(sample: SignalSampleIn, response: Response) -> SampleAccepted:
+@router.post("/signal-samples", status_code=201)
+async def add_signal_sample(
+    sample: SignalSampleIn, response: Response, user: Annotated[Any, Depends(platform.signed_in)]
+) -> SampleAccepted:
     try:
-        stored = await service.ingest_sample(sample)
+        stored = await service.ingest_sample(sample, user)
     except PermissionError as e:
         raise HTTPException(403, str(e)) from e
     if not stored:
@@ -35,7 +40,19 @@ async def add_signal_sample(sample: SignalSampleIn, response: Response) -> Sampl
     return SampleAccepted(client_event_id=sample.client_event_id, status="stored" if stored else "duplicate")
 
 
-@router.get("/{layer}", dependencies=[Depends(platform.require_live)])
+@router.delete("/signal-samples", status_code=204, dependencies=[Depends(platform.signed_in)])
+async def forget_signal_samples(consent_id: UUID) -> None:
+    """Erase where and when samples were taken, after the consent was withdrawn with M1's route.
+
+    Anyone signed in may call it: it only finishes an erasure that is already due, and it can be repeated.
+    """
+    try:
+        await service.forget_samples(consent_id)
+    except ValueError as e:
+        raise HTTPException(409, str(e)) from e
+
+
+@router.get("/{layer}", dependencies=[Depends(platform.staff)])
 async def map_layer(
     layer: Layer, district_id: str, limit: int = Query(5000, ge=1, le=20_000)
 ) -> FeatureCollection:

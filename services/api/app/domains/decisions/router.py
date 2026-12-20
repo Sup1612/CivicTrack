@@ -26,14 +26,14 @@ def get_service() -> DecisionService:
 Service = Annotated[DecisionService, Depends(get_service)]
 
 
-@router.post("", status_code=202, dependencies=[Depends(platform.require_live)])
+@router.post("", status_code=202, dependencies=[Depends(platform.officer)])
 async def run_decision(request: DecisionRequest, background: BackgroundTasks, service: Service) -> RunAccepted:
     decision_id = await service.start(request)
     background.add_task(service.run, decision_id, request)
     return RunAccepted(decision_id=decision_id)
 
 
-@router.get("/voi/tasks", dependencies=[Depends(platform.require_live)])
+@router.get("/voi/tasks", dependencies=[Depends(platform.staff)])
 async def voi_tasks(
     district_id: str, service: Service, limit: Annotated[int, Query(ge=1, le=100)] = 20
 ) -> list[VerificationTask]:
@@ -41,7 +41,7 @@ async def voi_tasks(
     return await service.store.open_tasks(district_id, limit)
 
 
-@router.post("/{decision_id}/rerun", status_code=202, dependencies=[Depends(platform.require_live)])
+@router.post("/{decision_id}/rerun", status_code=202, dependencies=[Depends(platform.officer)])
 async def rerun(
     decision_id: UUID,
     background: BackgroundTasks,
@@ -55,7 +55,12 @@ async def rerun(
     return await run_decision(old.request.model_copy(update={"budget_inr": budget_inr}), background, service)
 
 
-@router.get("/{decision_id}", response_model=DecisionCard, responses={202: {"model": RunAccepted}})
+@router.get(
+    "/{decision_id}",
+    response_model=DecisionCard,
+    responses={202: {"model": RunAccepted}},
+    dependencies=[Depends(platform.staff_or_stub)],
+)
 async def get_decision(decision_id: str, service: Service):
     """202 while the run is going on, 200 with the card, 422 with the reason if no card could be made."""
     if not platform.m3_settings.live:
