@@ -1,0 +1,50 @@
+{
+  "held_out_concordance": [
+    0.5871948181365222,
+    0.5349042061219995,
+    0.6264755480607083,
+    0.6286209457786581,
+    0.510472972972973
+  ],
+  "models": [
+    "cox",
+    "cox",
+    "weibull_aft",
+    "cox",
+    "cox"
+  ],
+  "oracle_concordance": [
+    0.6017117410178465,
+    0.5634055578896825,
+    0.6146266146140618,
+    0.5828699437577453,
+    0.5558657209948723
+  ],
+  "policies": {
+    "oldest_first": {
+      "avoided_downtime_days_per_visit": 0.7800159492708332,
+      "avoided_failures_per_visit": 0.2125,
+      "avoided_pop_weighted_per_visit": 0.3490338875782292,
+      "visits": 400
+    },
+    "random": {
+      "avoided_downtime_days_per_visit": 0.8448458748958332,
+      "avoided_failures_per_visit": 0.2625,
+      "avoided_pop_weighted_per_visit": 0.3104206881105207,
+      "visits": 400
+    },
+    "risk_model": {
+      "avoided_downtime_days_per_visit": 0.7420521880208334,
+      "avoided_failures_per_visit": 0.2175,
+      "avoided_pop_weighted_per_visit": 0.702262747741771,
+      "visits": 400
+    }
+  },
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ]
+}

@@ -6,6 +6,7 @@ PostGIS SQL see a real geometry while unit tests can run the same ORM code on SQ
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Any
 
@@ -105,3 +106,20 @@ async def get_session() -> AsyncIterator[AsyncSession]:
     """FastAPI dependency: one session per request; routes commit explicitly."""
     async with sessionmaker()() as s:
         yield s
+
+
+@asynccontextmanager
+async def session_scope() -> AsyncIterator[AsyncSession]:
+    """For consumers/jobs (M2/M3): commit on success, rollback on error."""
+    async with sessionmaker()() as s:
+        try:
+            yield s
+            await s.commit()
+        except Exception:
+            await s.rollback()
+            raise
+
+
+# Aliases kept for modules written against the scaffold's minimal db.py.
+get_engine = engine
+session_maker = sessionmaker

@@ -17,27 +17,23 @@ def _inp(values):
 
 
 @pytest.mark.m2
-@pytest.mark.xfail(raises=NotImplementedError, strict=False)
 def test_two_independent_works_votes_close():
     d = evaluate(_inp([Vote.WORKS, Vote.WORKS]))
     assert d.action == VerificationAction.CLOSE_VERIFIED and abs(d.p_good - 0.979) < 0.002
 
 
 @pytest.mark.m2
-@pytest.mark.xfail(raises=NotImplementedError, strict=False)
 def test_two_broken_votes_reopen():
     d = evaluate(_inp([Vote.BROKEN, Vote.BROKEN]))
     assert d.action == VerificationAction.REOPEN_ESCALATE and abs(d.p_good - 0.0352) < 0.002
 
 
 @pytest.mark.m2
-@pytest.mark.xfail(raises=NotImplementedError, strict=False)
 def test_no_votes_never_closes():  # silence is not consent
     assert evaluate(_inp([])).action == VerificationAction.REQUEST_MORE
 
 
 @pytest.mark.m2
-@pytest.mark.xfail(raises=NotImplementedError, strict=False)
 def test_same_cluster_votes_count_once():
     inp = _inp([Vote.WORKS, Vote.WORKS])
     for v in inp.votes:

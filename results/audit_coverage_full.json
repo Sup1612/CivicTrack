@@ -1,0 +1,26 @@
+{
+  "0.01": {
+    "runs": 10000,
+    "violation_rate": 0.0,
+    "mean_bound_at_n30": 0.18506391546162404,
+    "mean_bound_at_n100": 0.06933903024471635,
+    "mean_bound_at_n300": 0.03228463,
+    "seconds": 56.5
+  },
+  "0.05": {
+    "runs": 10000,
+    "violation_rate": 0.0233,
+    "mean_bound_at_n30": 0.22799121245828702,
+    "mean_bound_at_n100": 0.11891989255839823,
+    "mean_bound_at_n300": 0.08633161321468298,
+    "seconds": 52.3
+  },
+  "0.2": {
+    "runs": 10000,
+    "violation_rate": 0.0347,
+    "mean_bound_at_n30": 0.3954020244716351,
+    "mean_bound_at_n100": 0.3079826918798665,
+    "mean_bound_at_n300": 0.26782226918798663,
+    "seconds": 51.4
+  }
+}

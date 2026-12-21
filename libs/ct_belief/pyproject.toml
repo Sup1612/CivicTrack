@@ -2,7 +2,7 @@
 name = "ct-belief"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["civictrack-contracts","numpy","scipy","pandas","lifelines"]
+dependencies = ["civictrack-contracts","numpy","scipy","pandas","lifelines","pyyaml"]
 [tool.uv.sources]
 civictrack-contracts = { workspace = true }
 [build-system]
@@ -10,3 +10,5 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/ct_belief"]
+[tool.hatch.build.targets.wheel.force-include]
+"src/ct_belief/config" = "ct_belief/config"

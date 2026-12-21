@@ -733,6 +733,7 @@ source = { virtual = "." }
 
 [package.dev-dependencies]
 dev = [
+    { name = "aiosqlite" },
     { name = "httpx" },
     { name = "hypothesis" },
     { name = "locust" },
@@ -752,6 +753,7 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "aiosqlite", specifier = ">=0.20" },
     { name = "httpx", specifier = ">=0.27" },
     { name = "hypothesis", specifier = ">=6" },
     { name = "locust", specifier = ">=2.31" },
@@ -1093,6 +1095,7 @@ dependencies = [
     { name = "lifelines" },
     { name = "numpy" },
     { name = "pandas" },
+    { name = "pyyaml" },
     { name = "scipy" },
 ]
 
@@ -1102,6 +1105,7 @@ requires-dist = [
     { name = "lifelines" },
     { name = "numpy" },
     { name = "pandas" },
+    { name = "pyyaml" },
     { name = "scipy" },
 ]
 
@@ -1176,19 +1180,21 @@ version = "0.1.0"
 source = { editable = "libs/ct_synth" }
 dependencies = [
     { name = "civictrack-contracts" },
-    { name = "geopandas" },
+    { name = "ct-belief" },
+    { name = "matplotlib" },
     { name = "numpy" },
     { name = "pandas" },
-    { name = "shapely" },
+    { name = "scipy" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "civictrack-contracts", editable = "contracts/python" },
-    { name = "geopandas" },
+    { name = "ct-belief", editable = "libs/ct_belief" },
+    { name = "matplotlib" },
     { name = "numpy" },
     { name = "pandas" },
-    { name = "shapely" },
+    { name = "scipy" },
 ]
 
 [[package]]

@@ -1,0 +1,6 @@
+# OWNER: M2. Evidence -> vote mapping thresholds. ('works' = good state)
+signal_sample:
+  rsrp_dbm_min: -110.0
+  bars_min: 2
+  rtt_ms_max: 400.0
+  good_effective_types: ["3g", "4g", "5g"]
