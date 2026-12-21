@@ -8,6 +8,18 @@ Create Date: 2026-12-15 00:01
 """
 from alembic import op
 
+
+def _script(sql: str) -> None:
+    """Run a multi-statement DDL script. asyncpg prepares op.execute() text, and a prepared statement may hold only
+    one command, so on asyncpg use the driver's simple-query execute() (same connection and transaction)."""
+    bind = op.get_bind()
+    if bind.dialect.driver == "asyncpg":
+        from sqlalchemy.util import await_only
+
+        await_only(bind.connection.driver_connection.execute(sql))
+    else:
+        op.execute(sql)
+
 revision = "m1_202612150001_core"
 down_revision = None
 branch_labels = ("m1",)
@@ -314,15 +326,15 @@ def _partitions() -> str:
 
 
 def upgrade() -> None:
-    op.execute(M1_DDL)
-    op.execute(_partitions())
-    op.execute(FOREIGN_DDL)
-    op.execute(MV_TEMPLATE.format(view="mv_panchayat_kpi", col="panchayat_id"))
-    op.execute(MV_TEMPLATE.format(view="mv_district_kpi", col="district_id"))
+    _script(M1_DDL)
+    _script(_partitions())
+    _script(FOREIGN_DDL)
+    _script(MV_TEMPLATE.format(view="mv_panchayat_kpi", col="panchayat_id"))
+    _script(MV_TEMPLATE.format(view="mv_district_kpi", col="district_id"))
 
 
 def downgrade() -> None:
-    op.execute("""
+    _script("""
 DROP MATERIALIZED VIEW IF EXISTS mv_district_kpi; DROP MATERIALIZED VIEW IF EXISTS mv_panchayat_kpi;
 DROP VIEW IF EXISTS tiles_assets;
 DROP TABLE IF EXISTS scenario_runs, decision_cards, flow_edges, flow_nodes, signal_samples, coverage_cells,
