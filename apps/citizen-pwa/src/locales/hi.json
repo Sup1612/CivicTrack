@@ -1,0 +1,20 @@
+{
+  "app.name": "CivicTrack",
+  "home.title": "क्या समस्या है?",
+  "home.subtitle": "तीन टैप. ऑफ़लाइन भी चलता है.",
+  "fault.PUMP_FAILURE": "पंप",
+  "fault.POWER_FAILURE": "बिजली",
+  "fault.PAYMENT_MODULE": "भुगतान",
+  "fault.FILTER_RO": "फ़िल्टर",
+  "fault.SOURCE_DRY": "पानी नहीं",
+  "fault.OTHER": "अन्य",
+  "sent.title": "भेज दिया",
+  "sent.body": "रिपोर्ट मिल गई. धन्यवाद.",
+  "offline.title": "ऑफ़लाइन सेव",
+  "offline.body": "सिग्नल आने पर भेजा जाएगा.",
+  "offline.sms": "SMS से भेजें",
+  "offline.banner": "ऑफ़लाइन · रिपोर्ट इस फ़ोन पर सुरक्षित",
+  "again": "और रिपोर्ट करें",
+  "works": "चल रहा है",
+  "still_broken": "अभी भी खराब"
+}
