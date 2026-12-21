@@ -120,6 +120,11 @@ def migrated(tmp_path_factory):
     (folder / "versions").mkdir()
     (folder / "env.py").write_text(ENV_PY)
     (folder / "versions/m1_core.py").write_text(M1_CORE)
+    # M3's migration depends on M2's (tiles_flow_edges reads belief_states); M1_CORE above stands in for that table.
+    (folder / "versions/m2_stand_in.py").write_text(
+        'revision, down_revision, branch_labels, depends_on = "m2_202612201000", None, ("m2",), None\n'
+        "def upgrade(): pass\ndef downgrade(): pass\n"
+    )
     for path in (ROOT / "services/api/migrations/versions/m3").glob("*.py"):
         shutil.copy(path, folder / "versions")
     config = Config()

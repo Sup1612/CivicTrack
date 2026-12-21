@@ -28,7 +28,10 @@ def api():
     try:
         httpx.get(f"{API}/healthz", timeout=2).raise_for_status()
     except Exception:
-        pytest.skip(f"stack not reachable at {API} (run docker compose up && make seed)")
+        msg = f"stack not reachable at {API} (run docker compose up && make seed)"
+        if os.getenv("CT_REQUIRE_STACK"):  # CI sets this so a dead stack fails instead of skipping green
+            pytest.fail(msg)
+        pytest.skip(msg)
     with httpx.Client(base_url=API, timeout=20) as c:
         yield c
 

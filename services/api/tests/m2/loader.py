@@ -18,7 +18,7 @@ async def load_static(session, w) -> None:
     await session.execute(sa.insert(S.panchayats), [dict(id=p["id"], block_id=p["block_id"]) for p in st["panchayats"]])
     await session.execute(sa.insert(S.assets), [dict(id=a["id"], name=a["name"], panchayat_id=a["panchayat_id"], block_id=a["block_id"],
                                                       install_date=iso(a["install_date"]), source_type=a["source_type"], asset_class="water_atm") for a in st["assets"]])
-    await session.execute(sa.insert(S.raters), [{"id": r["id"], "class": r["cls"]} for r in st["raters"]])
+    await session.execute(sa.insert(S.raters), [{"id": r["id"], "rater_class": r["cls"]} for r in st["raters"]])
     await session.execute(sa.insert(S.asset_context), [dict(asset_id=a["id"], pop_served=a["hab_pop"]) for a in st["assets"]])
 
 

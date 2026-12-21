@@ -54,11 +54,12 @@ jobs:
       - uses: astral-sh/setup-uv@v3
       - run: cp .env.example .env && docker compose up -d --build db redis minio migrate api consumers-m1 worker
       - run: uv sync --all-packages
+      - run: timeout 300 bash -c 'until curl -fsS localhost:8000/healthz; do sleep 3; done'
       - run: docker compose exec -T api python /workspace/scripts/seed_synthetic.py --seed 42 --generate 500
       - run: uv run pytest -m integration tests/integration -q
-        env: { CT_API: "http://localhost:8000" }
+        env: { CT_API: "http://localhost:8000", CT_REQUIRE_STACK: "1" }
       - if: failure()
-        run: docker compose logs --tail=200 api consumers-m1
+        run: docker compose ps -a && docker compose logs --tail=200 api consumers-m1 minio
   audit:
     runs-on: ubuntu-latest
     steps:

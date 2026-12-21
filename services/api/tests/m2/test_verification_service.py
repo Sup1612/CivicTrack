@@ -66,7 +66,7 @@ async def _simple_ticket(maker, n_votes_cluster=("a", "b")):
     async with maker() as s:
         await s.execute(sa.insert(S.blocks), [dict(id="b1", district_id="d1")]); await s.execute(sa.insert(S.panchayats), [dict(id="p1", block_id="b1")])
         await s.execute(sa.insert(S.assets), [dict(id="a0000000-0000-4000-8000-000000000001", name="ATM 1", panchayat_id="p1", block_id="b1", install_date=dt(-9999), source_type="borewell", asset_class="water_atm")])
-        await s.execute(sa.insert(S.raters), [{"id": f"00000000-0000-4000-8000-00000000000{i}", "class": "citizen"} for i in range(1, 6)])
+        await s.execute(sa.insert(S.raters), [{"id": f"00000000-0000-4000-8000-00000000000{i}", "rater_class": "citizen"} for i in range(1, 6)])
         await s.execute(sa.insert(S.tickets), [dict(id="11111111-0000-4000-8000-000000000001", asset_id="a0000000-0000-4000-8000-000000000001", state="VERIFYING", fault_code="PUMP_FAILURE",
                                                      severity=4, priority=1.0, opened_at=dt(0), sla_deadline=dt(48), escalation_level=0)])
         await s.execute(sa.insert(S.ticket_events), [dict(ticket_id="11111111-0000-4000-8000-000000000001", to_state="CLAIMED_FIXED", at=dt(10))])

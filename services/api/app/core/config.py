@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     s3_endpoint: str = "http://localhost:9000"
     s3_bucket: str = "ct-media"
-    s3_access_key: str = "ct"
+    s3_access_key: str = "civictrack"
     s3_secret_key: str = "ctctctct"
 
     jwt_secret: str = "dev-only-change-me"

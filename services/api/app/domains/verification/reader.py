@@ -7,6 +7,7 @@ import json
 from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime
 from typing import Any
+from uuid import UUID
 
 import sqlalchemy as sa
 from sqlalchemy import bindparam, text
@@ -32,7 +33,8 @@ def _json(x: Any, default: Any) -> Any:
 
 
 def _norm(r: Any) -> dict[str, Any]:
-    d = dict(r._mapping)
+    # asyncpg returns uuid columns as UUID objects (SQLite: str); the rest of M2 and ct_belief use str ids
+    d = {k: (str(v) if isinstance(v, UUID) else v) for k, v in r._mapping.items()}
     for k in ("t", "opened_at", "at", "closed_at", "sla_deadline", "received_at"):
         if k in d:
             d[k] = aware(d[k])
@@ -131,7 +133,7 @@ async def rater_classes(s: AsyncSession, ids: Iterable[str]) -> dict[str, str]:
     for i in range(0, len(ids), 500):
         chunk = ids[i:i + 500]
         binds = ", ".join(f":r{j}" for j in range(len(chunk)))
-        for r in await _all(s, f'SELECT id, "class" AS cls FROM raters WHERE id IN ({binds})', **{f"r{j}": v for j, v in enumerate(chunk)}):
+        for r in await _all(s, f'SELECT id, rater_class AS cls FROM raters WHERE id IN ({binds})', **{f"r{j}": v for j, v in enumerate(chunk)}):
             out[r["id"]] = r["cls"]
     return out
 

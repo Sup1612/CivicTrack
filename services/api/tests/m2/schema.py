@@ -9,7 +9,7 @@ blocks = sa.Table("blocks", meta, sa.Column("id", sa.String, primary_key=True), 
 panchayats = sa.Table("panchayats", meta, sa.Column("id", sa.String, primary_key=True), sa.Column("block_id", sa.String))
 assets = sa.Table("assets", meta, sa.Column("id", sa.String, primary_key=True), sa.Column("name", sa.String), sa.Column("panchayat_id", sa.String),
                   sa.Column("block_id", sa.String), sa.Column("install_date", T()), sa.Column("source_type", sa.String), sa.Column("asset_class", sa.String))
-raters = sa.Table("raters", meta, sa.Column("id", sa.String, primary_key=True), sa.Column("class", sa.String))
+raters = sa.Table("raters", meta, sa.Column("id", sa.String, primary_key=True), sa.Column("rater_class", sa.String))
 tickets = sa.Table("tickets", meta, sa.Column("id", sa.String, primary_key=True), sa.Column("asset_id", sa.String), sa.Column("state", sa.String),
                    sa.Column("fault_code", sa.String), sa.Column("severity", sa.Integer), sa.Column("priority", sa.Float), sa.Column("opened_at", T()),
                    sa.Column("sla_deadline", T()), sa.Column("escalation_level", sa.Integer, default=0), sa.Column("paused_h", sa.Float, default=0.0),

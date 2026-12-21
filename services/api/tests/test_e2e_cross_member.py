@@ -44,8 +44,15 @@ async def db():
         await c.run_sync(Base.metadata.drop_all)
         await c.run_sync(Base.metadata.create_all)
         await c.run_sync(foreign_metadata.create_all)
-        if not (await c.execute(text("SELECT 1 FROM pg_available_extensions WHERE name = 'postgis'"))).first():
-            # No PostGIS here: M1 reads M3's asset_context.nearest_signal_spot via ST_X/ST_Y. Shim = "no context yet".
+        # M1 reads M3's asset_context.nearest_signal_spot via ST_X/ST_Y; M3's migration adds it, create_all does not.
+        if (await c.execute(text("SELECT 1 FROM pg_extension WHERE extname = 'postgis'"))).first():
+            await c.execute(text("ALTER TABLE asset_context ADD COLUMN IF NOT EXISTS nearest_signal_spot geometry(Point, 4326)"))
+            # ... and the generated geom columns M1's migration adds (m1_202612150001_core.GEOM)
+            for tbl, x, y in (("users", "home_lon", "home_lat"), ("assets", "lon", "lat"), ("technicians", "home_lon", "home_lat"),
+                              ("evidence", "lon", "lat"), ("volunteer_tasks", "lon", "lat")):
+                await c.execute(text(f"ALTER TABLE {tbl} ADD COLUMN IF NOT EXISTS geom geometry(Point, 4326) "
+                                     f"GENERATED ALWAYS AS (ST_SetSRID(ST_MakePoint({x}, {y}), 4326)) STORED"))
+        else:  # no PostGIS: shim = "no context yet"
             await c.execute(text("ALTER TABLE asset_context ADD COLUMN IF NOT EXISTS nearest_signal_spot text"))
             for fn in ("st_x", "st_y"):
                 await c.execute(text(f"CREATE OR REPLACE FUNCTION {fn}(text) RETURNS float8 LANGUAGE sql AS 'SELECT NULL::float8'"))
@@ -84,24 +91,30 @@ async def _vote(client, tid: str, vote: str, lon_off: float) -> None:
     assert r.status_code in (200, 201), r.text
 
 
+async def _vote_until(client, tid: str, vote: str, terminal: str, max_votes: int = 8) -> list[dict]:
+    """New raters carry little weight (M2 asks for more votes until p_good crosses 1-alpha or beta): keep voting."""
+    decided: list[dict] = []
+    for i in range(max_votes):
+        await _vote(client, tid, vote, 0.001 * i)
+        await _pump()
+        decided = [e["payload"] for e in await _stream_events("verification.decided") if e["payload"]["ticket_id"] == tid]
+        if decided and decided[-1]["action"] == terminal:
+            break
+    return decided
+
+
 async def test_report_claim_votes_verified_close(client, world):
     tid = await _to_verifying(client, world)
     await _pump()
     assert await _stream_events("solicitation.ranked"), "M2 did not rank solicitation after ticket.claimed_fixed"
 
-    await _vote(client, tid, "works", 0.0)
-    await _vote(client, tid, "works", 0.003)
-    await _pump()
-
-    decided = [e["payload"] for e in await _stream_events("verification.decided") if e["payload"]["ticket_id"] == tid]
-    assert decided, "M2 never published verification.decided"
+    decided = await _vote_until(client, tid, "works", "close_verified")
+    assert decided and decided[-1]["action"] == "close_verified", decided
     t = (await client.get(f"/v1/tickets/{tid}", headers=world.h("dispatcher"))).json()
-    assert t["state"] in ("VERIFIED_CLOSED", "VERIFYING"), t["state"]
-    if decided[-1]["action"] == "close_verified":
-        assert t["state"] == "VERIFIED_CLOSED"
-        led = await client.get(f"/v1/ledger/entries?kind=ticket_closure&ref_id={tid}", headers=world.h("district"))
-        assert len(led.json()) == 1
-        assert (await client.get("/v1/ledger/verify", headers=world.h("district"))).json()["valid"] is True
+    assert t["state"] == "VERIFIED_CLOSED", t["state"]  # M1's closure consumer acted on M2's decision
+    led = await client.get(f"/v1/ledger/entries?kind=ticket_closure&ref_id={tid}", headers=world.h("district"))
+    assert len(led.json()) == 1
+    assert (await client.get("/v1/ledger/verify", headers=world.h("district"))).json()["valid"] is True
 
     b = await client.get(f"/v1/belief/asset/{world.assets[0]}", headers=world.h("dispatcher"))
     assert b.status_code == 200, b.text
@@ -110,14 +123,11 @@ async def test_report_claim_votes_verified_close(client, world):
     assert st.status_code == 200, st.text
 
 
-async def test_two_broken_votes_reopen(client, world):
+async def test_broken_votes_reopen(client, world):
     tid = await _to_verifying(client, world)
     before = (await client.get(f"/v1/tickets/{tid}", headers=world.h("dispatcher"))).json()
     await _pump()
-    await _vote(client, tid, "broken", 0.0)
-    await _vote(client, tid, "broken", 0.003)
-    await _pump()
-    decided = [e["payload"] for e in await _stream_events("verification.decided") if e["payload"]["ticket_id"] == tid]
+    decided = await _vote_until(client, tid, "broken", "reopen_escalate")
     assert decided and decided[-1]["action"] == "reopen_escalate", decided
     after = (await client.get(f"/v1/tickets/{tid}", headers=world.h("dispatcher"))).json()
     assert after["escalation_level"] == before["escalation_level"] + 1

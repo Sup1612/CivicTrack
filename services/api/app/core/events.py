@@ -189,7 +189,7 @@ async def consume_once(member: str, consumer: str = "c1", block_ms: int = 1000, 
             except Exception as e:
                 tries = await r.incr(attempts_key)
                 await r.expire(attempts_key, 86400)
-                log.error("handler_failed", member=member, event=env.get("name"), error=str(e), tries=tries)
+                log.error("handler_failed", member=member, event_name=env.get("name"), error=str(e), tries=tries)
                 if tries >= MAX_ATTEMPTS:
                     await r.xadd(DLQ, {**{k: (json.dumps(v) if k == "payload" else str(v)) for k, v in env.items()},
                                        "member": member, "error": str(e)[:500]})

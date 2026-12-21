@@ -1,6 +1,6 @@
 # OWNER: M1. One image for api, consumers, worker and beat.
 FROM python:3.12-slim
-RUN apt-get update && apt-get install -y --no-install-recommends build-essential libgeos-dev libproj-dev \
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential libgeos-dev libproj-dev libexpat1 \
       fonts-noto-core curl postgresql-client && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir uv
 # The venv lives outside /workspace: compose bind-mounts the checkout over /workspace, which would hide it.
