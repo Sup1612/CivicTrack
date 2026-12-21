@@ -1,0 +1,9 @@
+# OWNER: M3. PLACEHOLDERS, never present these as facts. Every value is [VERIFY] with operator or DBN estimates.
+tower_capex_inr: {new_macro: 6000000, new_small: 2500000, upgrade: 1500000}   # [VERIFY]
+backhaul:
+  fibre_inr_per_m: 600         # [VERIFY]
+  microwave_hop_inr: 900000    # [VERIFY]
+  microwave_max_m: 25000       # [VERIFY]
+power:
+  grid_inr_per_m: 500          # [VERIFY]
+  solar_inr: 1200000           # [VERIFY]

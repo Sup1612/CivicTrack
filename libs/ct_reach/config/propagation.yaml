@@ -1,0 +1,18 @@
+# OWNER: M3. Assumptions used when a tower's real values are unknown. Nothing here is a measured fact.
+signal_threshold_dbm: -110   # same limit as M2's "works" rule for signal samples
+shadow_sigma_db: 8.0
+receiver_height_m: 1.5
+defaults:                    # used when a tower record has no value   # [VERIFY]
+  frequency_mhz: 900
+  tower_class: macro
+tower_classes:               # rsrp_eirp_dbm = reference-signal power leaving the antenna   # [VERIFY] with operators
+  macro: {height_m: 40, rsrp_eirp_dbm: 30}
+  small: {height_m: 15, rsrp_eirp_dbm: 20}
+scenarios:                   # spread of the "what if our model is off" draws   # [VERIFY] after the pilot calibration
+  model_bias_db: 4.0         # one error shared by every tower
+  site_error_db: 3.0         # separate error per tower
+  distance_slope_error: 0.1  # relative error of how fast signal falls with distance
+  height_error: 0.15         # relative error of antenna height
+  position_error_m: 300      # only for towers whose confidence is below low_confidence
+  low_confidence: 0.6
+  demand_sigma: 0.10
