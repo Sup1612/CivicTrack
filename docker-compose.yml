@@ -36,7 +36,7 @@ services:
     volumes: ["redisdata:/data"]
     healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 30 }
   minio:
-    image: minio/minio:latest
+    image: cgr.dev/chainguard/minio:latest  # minio/minio was withdrawn from Docker Hub
     command: server /data --console-address ":9001"
     environment: { MINIO_ROOT_USER: ct, MINIO_ROOT_PASSWORD: ctctctct }
     ports: ["9000:9000", "9001:9001"]

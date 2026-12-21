@@ -20,7 +20,9 @@ UTC = UTC
 async def maker(tmp_path):
     eng = create_async_engine(f"sqlite+aiosqlite:///{tmp_path}/m2.db")
     async with eng.begin() as c:
-        await c.run_sync(core_db.Base.metadata.create_all)
+        # M1's real models share Base once merged; keep M2's stand-ins for the tables M2 only reads (see schema.py)
+        own = [t for n, t in core_db.Base.metadata.tables.items() if n not in schema.meta.tables]
+        await c.run_sync(lambda conn: core_db.Base.metadata.create_all(conn, tables=own))
         await c.run_sync(schema.meta.create_all)
     m = async_sessionmaker(eng, expire_on_commit=False)
     core_db._engine, core_db._sessionmaker = eng, m                              # consumers/jobs use session_scope()

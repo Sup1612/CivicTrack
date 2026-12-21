@@ -10,6 +10,7 @@ import sqlalchemy as sa
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
 from app.core import db as core_db
+from app.core.security import create_token
 from app.domains.scoring import service as sc
 from app.domains.scoring.models import TechnicianScoreRow
 from app.domains.verification import deps
@@ -25,7 +26,7 @@ from .loader import iso, load_static, load_tickets
 
 pytestmark = pytest.mark.m2
 SMALL = dict(n_assets=40, n_raters=300, n_habitations=100, n_panchayats=8, days=150)
-H = lambda role, sub="u1": {"X-Dev-Role": role, "X-Dev-Subject": sub}    # noqa: E731
+H = lambda role, sub="u1": {"Authorization": f"Bearer {create_token(sub, role)}"}    # noqa: E731  (M1 JWT)
 
 
 @pytest.fixture

@@ -8,9 +8,11 @@ def test_boot_and_stub_routes():
 
     c = TestClient(app)
     assert c.get("/healthz").json() == {"status": "ok"}
-    # other members' routes are still fixture stubs until they replace them
-    for path in ["/v1/belief/asset/x", "/v1/audits/certificate?scope=block:b", "/v1/decisions/x",
-                 "/v1/reach/reachability?district_id=d"]:
+    # M2 routes are real (integrated): protected by M1's login
+    for path in ["/v1/belief/asset/x", "/v1/audits/certificate?scope=block:b"]:
+        assert c.get(path).status_code == 401, path
+    # M3 routes serve fixture stubs until CT_M3_LIVE=true (after M3's migrations)
+    for path in ["/v1/decisions/x", "/v1/reach/reachability?district_id=d"]:
         r = c.get(path)
         assert r.status_code == 200 and r.headers["X-CT-Stub"] == "1", path
     # M1 routes are real now: protected

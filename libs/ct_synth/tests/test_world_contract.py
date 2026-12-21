@@ -76,6 +76,6 @@ def test_no_truth_leak():  # M2-V27: only evaluation code may read truth_* field
             ROOT / "libs/ct_flow/src", ROOT / "contracts/python"]
     for base in scan:
         for f in base.rglob("*.py"):
-            if pat.search(f.read_text()):
+            if pat.search(f.read_text(encoding="utf-8")):
                 offenders.append(str(f.relative_to(ROOT)))
     assert not offenders, f"truth_* referenced outside evaluation code: {offenders}"

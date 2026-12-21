@@ -12,7 +12,8 @@ from typing import Any
 from civictrack_contracts.enums import Role
 from civictrack_contracts.fakes import FakeLedger
 from civictrack_contracts.interfaces import Ledger
-from fastapi import Header, HTTPException
+from fastapi import Depends, Header, HTTPException, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 log = logging.getLogger("ct.m2")
 Publisher = Callable[[Any, dict[str, Any]], Awaitable[Any]]
@@ -28,22 +29,24 @@ def now_utc() -> datetime:
     return datetime.now(UTC)
 
 
-async def get_principal(x_dev_role: str | None = Header(default=None), x_dev_subject: str | None = Header(default=None)) -> Principal:
-    """Uses M1's `app.core.security.get_current_principal` when it exists. Until then: dev headers, ONLY when CT_ENV=dev."""
-    try:
-        from app.core.security import get_current_principal  # type: ignore[import-not-found]
-        p = await get_current_principal()
-        return Principal(subject=str(p.subject), role=Role(p.role))
-    except ImportError:
-        if os.environ.get("CT_ENV", "dev") != "dev" or not x_dev_role:
-            raise HTTPException(status_code=401, detail="authentication required") from None
-        return Principal(subject=x_dev_subject or "dev", role=Role(x_dev_role))
+_bearer = HTTPBearer(auto_error=False)
+
+
+async def get_principal(request: Request, cred: HTTPAuthorizationCredentials | None = Depends(_bearer),
+                        x_dev_role: str | None = Header(default=None), x_dev_subject: str | None = Header(default=None)) -> Principal:
+    """M1's JWT auth (`app.core.security.current_principal`) whenever a bearer token is sent.
+    Without a token: dev headers, ONLY when CT_ENV=dev."""
+    if cred is not None or request.query_params.get("access_token"):
+        from app.core.security import current_principal
+        p = await current_principal(request, cred)
+        return Principal(subject=str(p.sub), role=Role(p.role))
+    if os.environ.get("CT_ENV", "dev") != "dev" or not x_dev_role:
+        raise HTTPException(status_code=401, detail="authentication required")
+    return Principal(subject=x_dev_subject or "dev", role=Role(x_dev_role))
 
 
 def require(*roles: Role):
     """Route dependency factory: Depends(require(Role.ADMIN, Role.AUDITOR))."""
-    from fastapi import Depends
-
     async def dep(p: Principal = Depends(get_principal)) -> Principal:
         if p.role not in roles:
             raise HTTPException(status_code=403, detail=f"role {p.role.value} not allowed")
@@ -54,12 +57,26 @@ def require(*roles: Role):
 _FAKE_LEDGER: FakeLedger | None = None
 
 
+class _M1Ledger:
+    """M1's hash-chained ledger (`app.core.ledger_repo.ledger_session`); each call is its own transaction."""
+
+    async def append(self, kind: str, ref_id: str, payload: dict[str, Any]) -> Any:
+        from app.core.ledger_repo import ledger_session
+        async with ledger_session() as ledger:
+            return await ledger.append(kind, ref_id, payload)
+
+    async def verify_chain(self, start_seq: int = 0, end_seq: int | None = None) -> bool:
+        from app.core.ledger_repo import ledger_session
+        async with ledger_session() as ledger:
+            return bool(await ledger.verify_chain(start_seq, end_seq))
+
+
 def get_ledger() -> Ledger:
-    """M1's `app.core.ledger_repo.PgLedger` when available; otherwise an in-process fake (WARNING: not durable)."""
+    """M1's durable ledger when available; otherwise an in-process fake (WARNING: not durable)."""
     global _FAKE_LEDGER
     try:
-        from app.core.ledger_repo import PgLedger  # type: ignore[import-not-found]
-        return PgLedger()
+        from app.core.ledger_repo import ledger_session  # noqa: F401
+        return _M1Ledger()
     except ImportError:
         if _FAKE_LEDGER is None:
             log.warning("M1 ledger_repo not available: using in-process FakeLedger (NOT durable)")

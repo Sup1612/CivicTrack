@@ -1,6 +1,56 @@
 {
   "components": {
     "schemas": {
+      "ActionResult": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_id": {
+            "title": "Candidate Id",
+            "type": "string"
+          },
+          "classification": {
+            "$ref": "#/components/schemas/Classification"
+          },
+          "cost_inr": {
+            "title": "Cost Inr",
+            "type": "integer"
+          },
+          "expected_gain": {
+            "title": "Expected Gain",
+            "type": "number"
+          },
+          "group_id": {
+            "title": "Group Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "p10_gain": {
+            "title": "P10 Gain",
+            "type": "number"
+          },
+          "selection_frequency": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Selection Frequency",
+            "type": "number"
+          }
+        },
+        "required": [
+          "candidate_id",
+          "label",
+          "cost_inr",
+          "group_id",
+          "expected_gain",
+          "p10_gain",
+          "selection_frequency",
+          "classification"
+        ],
+        "title": "ActionResult",
+        "type": "object"
+      },
       "AssetClass": {
         "enum": [
           "water_atm",
@@ -281,6 +331,351 @@
         "title": "AssignIn",
         "type": "object"
       },
+      "AuditCertificate": {
+        "additionalProperties": false,
+        "properties": {
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "confidence": {
+            "default": 0.95,
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "ledger_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ledger Ref"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "n_audits": {
+            "minimum": 0.0,
+            "title": "N Audits",
+            "type": "integer"
+          },
+          "n_false_closures": {
+            "minimum": 0.0,
+            "title": "N False Closures",
+            "type": "integer"
+          },
+          "population": {
+            "$ref": "#/components/schemas/AuditPopulation"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "upper_bound": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Upper Bound",
+            "type": "number"
+          }
+        },
+        "required": [
+          "scope",
+          "population",
+          "n_audits",
+          "n_false_closures",
+          "upper_bound",
+          "method",
+          "computed_at"
+        ],
+        "title": "AuditCertificate",
+        "type": "object"
+      },
+      "AuditOut": {
+        "properties": {
+          "audit_id": {
+            "title": "Audit Id",
+            "type": "string"
+          },
+          "audit_kind": {
+            "title": "Audit Kind",
+            "type": "string"
+          },
+          "audited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audited At"
+          },
+          "population": {
+            "title": "Population",
+            "type": "string"
+          },
+          "sampled_at": {
+            "format": "date-time",
+            "title": "Sampled At",
+            "type": "string"
+          },
+          "still_broken": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Still Broken"
+          },
+          "stratum": {
+            "title": "Stratum",
+            "type": "string"
+          },
+          "ticket_id": {
+            "title": "Ticket Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "audit_id",
+          "ticket_id",
+          "stratum",
+          "audit_kind",
+          "population",
+          "sampled_at",
+          "audited_at",
+          "still_broken"
+        ],
+        "title": "AuditOut",
+        "type": "object"
+      },
+      "AuditPopulation": {
+        "enum": [
+          "all_closures",
+          "verified_closures",
+          "unverified_closures"
+        ],
+        "title": "AuditPopulation",
+        "type": "string"
+      },
+      "AuditResultIn": {
+        "additionalProperties": false,
+        "properties": {
+          "audited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audited At"
+          },
+          "still_broken": {
+            "title": "Still Broken",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "still_broken"
+        ],
+        "title": "AuditResultIn",
+        "type": "object"
+      },
+      "BaselineResult": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_gain": {
+            "title": "Expected Gain",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "expected_gain"
+        ],
+        "title": "BaselineResult",
+        "type": "object"
+      },
+      "BeliefBatchIn": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BeliefRef"
+            },
+            "maxItems": 500,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "BeliefBatchIn",
+        "type": "object"
+      },
+      "BeliefBatchOut": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BeliefState"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "BeliefBatchOut",
+        "type": "object"
+      },
+      "BeliefObjectKind": {
+        "enum": [
+          "asset",
+          "edge",
+          "cell"
+        ],
+        "title": "BeliefObjectKind",
+        "type": "string"
+      },
+      "BeliefRef": {
+        "additionalProperties": false,
+        "properties": {
+          "object_id": {
+            "title": "Object Id",
+            "type": "string"
+          },
+          "object_kind": {
+            "title": "Object Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_kind",
+          "object_id"
+        ],
+        "title": "BeliefRef",
+        "type": "object"
+      },
+      "BeliefState": {
+        "additionalProperties": false,
+        "description": "p_good = P(asset working | evidence) | P(channel clear) | P(cell has signal).",
+        "properties": {
+          "ci_high": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ci High",
+            "type": "number"
+          },
+          "ci_low": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ci Low",
+            "type": "number"
+          },
+          "ledger_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ledger Ref"
+          },
+          "n_effective_votes": {
+            "minimum": 0.0,
+            "title": "N Effective Votes",
+            "type": "number"
+          },
+          "object_id": {
+            "title": "Object Id",
+            "type": "string"
+          },
+          "object_kind": {
+            "$ref": "#/components/schemas/BeliefObjectKind"
+          },
+          "p_good": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "P Good",
+            "type": "number"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_kind",
+          "object_id",
+          "p_good",
+          "ci_low",
+          "ci_high",
+          "n_effective_votes",
+          "updated_at"
+        ],
+        "title": "BeliefState",
+        "type": "object"
+      },
+      "BlockScoreOut": {
+        "properties": {
+          "block_id": {
+            "title": "Block Id",
+            "type": "string"
+          },
+          "mean_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Score"
+          },
+          "n_technicians": {
+            "title": "N Technicians",
+            "type": "integer"
+          },
+          "n_tickets": {
+            "title": "N Tickets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "block_id",
+          "n_technicians",
+          "n_tickets",
+          "mean_score"
+        ],
+        "title": "BlockScoreOut",
+        "type": "object"
+      },
       "Body_bulk_import_v1_assets_import_post": {
         "properties": {
           "file": {
@@ -295,6 +690,59 @@
         ],
         "title": "Body_bulk_import_v1_assets_import_post",
         "type": "object"
+      },
+      "Candidate": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_id": {
+            "title": "Candidate Id",
+            "type": "string"
+          },
+          "cost_inr": {
+            "minimum": 0.0,
+            "title": "Cost Inr",
+            "type": "integer"
+          },
+          "group_id": {
+            "title": "Group Id",
+            "type": "string"
+          },
+          "harm": {
+            "default": 0.0,
+            "title": "Harm",
+            "type": "number"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CandidateKind"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          }
+        },
+        "required": [
+          "candidate_id",
+          "kind",
+          "cost_inr",
+          "group_id",
+          "label"
+        ],
+        "title": "Candidate",
+        "type": "object"
+      },
+      "CandidateKind": {
+        "enum": [
+          "preventive_visit",
+          "tower_site",
+          "culvert_bundle"
+        ],
+        "title": "CandidateKind",
+        "type": "string"
       },
       "Channel": {
         "enum": [
@@ -412,6 +860,15 @@
         "title": "ClaimOut",
         "type": "object"
       },
+      "Classification": {
+        "enum": [
+          "no_regret",
+          "bet",
+          "marginal"
+        ],
+        "title": "Classification",
+        "type": "string"
+      },
       "ConsentIn": {
         "additionalProperties": false,
         "properties": {
@@ -528,6 +985,240 @@
         "title": "DataVersionIn",
         "type": "object"
       },
+      "DataVersionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset": {
+            "title": "Dataset",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataset",
+          "version",
+          "sha256"
+        ],
+        "title": "DataVersionRef",
+        "type": "object"
+      },
+      "DecisionCard": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ActionResult"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "baselines": {
+            "items": {
+              "$ref": "#/components/schemas/BaselineResult"
+            },
+            "title": "Baselines",
+            "type": "array"
+          },
+          "cost_inr": {
+            "title": "Cost Inr",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_versions": {
+            "items": {
+              "$ref": "#/components/schemas/DataVersionRef"
+            },
+            "title": "Data Versions",
+            "type": "array"
+          },
+          "decision_id": {
+            "format": "uuid",
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "disclaimer": {
+            "default": "Decision support only. Officials review; displacement estimates must be field-checked.",
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "equity_by_block": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Equity By Block",
+            "type": "object"
+          },
+          "evidence_confidence": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Evidence Confidence",
+            "type": "number"
+          },
+          "expected_benefit": {
+            "title": "Expected Benefit",
+            "type": "number"
+          },
+          "greedy_vs_exact_gap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Greedy Vs Exact Gap"
+          },
+          "harm": {
+            "default": 0.0,
+            "title": "Harm",
+            "type": "number"
+          },
+          "ledger_ref": {
+            "title": "Ledger Ref",
+            "type": "string"
+          },
+          "p10_benefit": {
+            "title": "P10 Benefit",
+            "type": "number"
+          },
+          "pending_verification": {
+            "items": {
+              "$ref": "#/components/schemas/VerificationTask"
+            },
+            "title": "Pending Verification",
+            "type": "array"
+          },
+          "request": {
+            "$ref": "#/components/schemas/DecisionRequest"
+          }
+        },
+        "required": [
+          "decision_id",
+          "request",
+          "actions",
+          "expected_benefit",
+          "p10_benefit",
+          "cost_inr",
+          "equity_by_block",
+          "evidence_confidence",
+          "baselines",
+          "data_versions",
+          "ledger_ref",
+          "created_at"
+        ],
+        "title": "DecisionCard",
+        "type": "object"
+      },
+      "DecisionModule": {
+        "enum": [
+          "care",
+          "flow",
+          "reach"
+        ],
+        "title": "DecisionModule",
+        "type": "string"
+      },
+      "DecisionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "budget_inr": {
+            "minimum": 0.0,
+            "title": "Budget Inr",
+            "type": "integer"
+          },
+          "district_id": {
+            "title": "District Id",
+            "type": "string"
+          },
+          "equity_lambda": {
+            "default": 1.0,
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Equity Lambda",
+            "type": "number"
+          },
+          "harm_cap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Harm Cap"
+          },
+          "max_items": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Items"
+          },
+          "min_benefit_share_per_block": {
+            "default": 0.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Min Benefit Share Per Block",
+            "type": "number"
+          },
+          "module": {
+            "$ref": "#/components/schemas/DecisionModule"
+          },
+          "n_scenarios": {
+            "default": 100,
+            "maximum": 2000.0,
+            "minimum": 10.0,
+            "title": "N Scenarios",
+            "type": "integer"
+          },
+          "objective_variant": {
+            "default": "people_and_facilities",
+            "title": "Objective Variant",
+            "type": "string"
+          },
+          "problem": {
+            "$ref": "#/components/schemas/ProblemKind"
+          },
+          "risk_rho": {
+            "default": 0.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Risk Rho",
+            "type": "number"
+          },
+          "seed": {
+            "default": 42,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "module",
+          "problem",
+          "district_id",
+          "budget_inr"
+        ],
+        "title": "DecisionRequest",
+        "type": "object"
+      },
       "DelayCause": {
         "enum": [
           "none",
@@ -563,6 +1254,27 @@
           "cause"
         ],
         "title": "DelayIn",
+        "type": "object"
+      },
+      "DelayMixOut": {
+        "properties": {
+          "mix": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Mix",
+            "type": "object"
+          },
+          "panchayat_id": {
+            "title": "Panchayat Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "panchayat_id",
+          "mix"
+        ],
+        "title": "DelayMixOut",
         "type": "object"
       },
       "DeviceIn": {
@@ -656,6 +1368,65 @@
           "baseline_greedy_cost"
         ],
         "title": "DispatchRunOut",
+        "type": "object"
+      },
+      "EdgeOut": {
+        "properties": {
+          "capacity_q": {
+            "title": "Capacity Q",
+            "type": "number"
+          },
+          "dst": {
+            "title": "Dst",
+            "type": "string"
+          },
+          "geom": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geom"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "p_blocked": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "1 - p_good from M2's belief; null = nobody has checked",
+            "title": "P Blocked"
+          },
+          "recon_conf": {
+            "title": "Recon Conf",
+            "type": "number"
+          },
+          "src": {
+            "title": "Src",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "src",
+          "dst",
+          "capacity_q",
+          "recon_conf",
+          "p_blocked"
+        ],
+        "title": "EdgeOut",
         "type": "object"
       },
       "EvidenceIn": {
@@ -997,6 +1768,30 @@
         "title": "FaultCode",
         "type": "string"
       },
+      "FeatureCollection": {
+        "description": "GeoJSON in EPSG:4326.",
+        "properties": {
+          "features": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "type": {
+            "const": "FeatureCollection",
+            "default": "FeatureCollection",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "features"
+        ],
+        "title": "FeatureCollection",
+        "type": "object"
+      },
       "GeoPoint": {
         "additionalProperties": false,
         "properties": {
@@ -1018,6 +1813,30 @@
           "lat"
         ],
         "title": "GeoPoint",
+        "type": "object"
+      },
+      "GraphOut": {
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeOut"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/NodeOut"
+            },
+            "title": "Nodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nodes",
+          "edges"
+        ],
+        "title": "GraphOut",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -1419,6 +2238,53 @@
         "title": "MeOut",
         "type": "object"
       },
+      "NodeOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "storage_m3": {
+            "title": "Storage M3",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "lon",
+          "lat",
+          "storage_m3"
+        ],
+        "title": "NodeOut",
+        "type": "object"
+      },
       "OtpRequestIn": {
         "additionalProperties": false,
         "properties": {
@@ -1567,6 +2433,50 @@
         "title": "PassportOut",
         "type": "object"
       },
+      "PosteriorPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "n_effective_votes": {
+            "title": "N Effective Votes",
+            "type": "number"
+          },
+          "n_votes": {
+            "title": "N Votes",
+            "type": "integer"
+          },
+          "p_good": {
+            "title": "P Good",
+            "type": "number"
+          },
+          "t": {
+            "format": "date-time",
+            "title": "T",
+            "type": "string"
+          }
+        },
+        "required": [
+          "t",
+          "n_votes",
+          "p_good",
+          "n_effective_votes",
+          "action"
+        ],
+        "title": "PosteriorPoint",
+        "type": "object"
+      },
+      "ProblemKind": {
+        "enum": [
+          "preventive_visits",
+          "tower_siting",
+          "cascade_repairs"
+        ],
+        "title": "ProblemKind",
+        "type": "string"
+      },
       "QrBatchIn": {
         "additionalProperties": false,
         "properties": {
@@ -1643,6 +2553,59 @@
         "title": "QrResolveOut",
         "type": "object"
       },
+      "ReachabilityItem": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "below_threshold": {
+            "title": "Below Threshold",
+            "type": "boolean"
+          },
+          "best_fallback_channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "nearest_signal_spot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeoPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nearest_signal_spot_distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nearest Signal Spot Distance M"
+          },
+          "reporting_reachability": {
+            "description": "R(a)",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Reporting Reachability",
+            "type": "number"
+          }
+        },
+        "required": [
+          "asset_id",
+          "reporting_reachability",
+          "below_threshold",
+          "best_fallback_channel"
+        ],
+        "title": "ReachabilityItem",
+        "type": "object"
+      },
       "RefreshIn": {
         "additionalProperties": false,
         "properties": {
@@ -1655,6 +2618,34 @@
           "refresh_token"
         ],
         "title": "RefreshIn",
+        "type": "object"
+      },
+      "RiskAssetOut": {
+        "properties": {
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "expected_downtime_days_if_fail": {
+            "title": "Expected Downtime Days If Fail",
+            "type": "number"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "risk_30d": {
+            "title": "Risk 30D",
+            "type": "number"
+          }
+        },
+        "required": [
+          "asset_id",
+          "model",
+          "risk_30d",
+          "expected_downtime_days_if_fail"
+        ],
+        "title": "RiskAssetOut",
         "type": "object"
       },
       "Role": {
@@ -1670,6 +2661,257 @@
         ],
         "title": "Role",
         "type": "string"
+      },
+      "RunAccepted": {
+        "properties": {
+          "decision_id": {
+            "format": "uuid",
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "status": {
+            "const": "running",
+            "default": "running",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id"
+        ],
+        "title": "RunAccepted",
+        "type": "object"
+      },
+      "SampleAccepted": {
+        "properties": {
+          "client_event_id": {
+            "title": "Client Event Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "stored",
+              "duplicate"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_event_id",
+          "status"
+        ],
+        "title": "SampleAccepted",
+        "type": "object"
+      },
+      "SignalSampleIn": {
+        "additionalProperties": false,
+        "description": "Web cannot read RSRP. rsrp_dbm is only filled by a native client; PWA sends proxies.",
+        "properties": {
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Id"
+          },
+          "bars_reported": {
+            "anyOf": [
+              {
+                "maximum": 4.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bars Reported"
+          },
+          "client_event_id": {
+            "minLength": 8,
+            "title": "Client Event Id",
+            "type": "string"
+          },
+          "consent_id": {
+            "format": "uuid",
+            "title": "Consent Id",
+            "type": "string"
+          },
+          "device_class": {
+            "default": "pwa",
+            "title": "Device Class",
+            "type": "string"
+          },
+          "effective_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Type"
+          },
+          "geom": {
+            "$ref": "#/components/schemas/GeoPoint"
+          },
+          "gps_accuracy_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gps Accuracy M"
+          },
+          "operator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator"
+          },
+          "rsrp_dbm": {
+            "anyOf": [
+              {
+                "maximum": -30.0,
+                "minimum": -150.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rsrp Dbm"
+          },
+          "rtt_ms": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rtt Ms"
+          },
+          "t": {
+            "format": "date-time",
+            "title": "T",
+            "type": "string"
+          },
+          "tech": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tech"
+          }
+        },
+        "required": [
+          "client_event_id",
+          "geom",
+          "t",
+          "consent_id"
+        ],
+        "title": "SignalSampleIn",
+        "type": "object"
+      },
+      "SimulateIn": {
+        "properties": {
+          "blocked": {
+            "additionalProperties": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "title": "Blocked",
+            "type": "object"
+          },
+          "district_id": {
+            "title": "District Id",
+            "type": "string"
+          },
+          "rainfall_mm": {
+            "items": {
+              "maximum": 500.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "maxItems": 240,
+            "minItems": 1,
+            "title": "Rainfall Mm",
+            "type": "array"
+          }
+        },
+        "required": [
+          "district_id",
+          "rainfall_mm"
+        ],
+        "title": "SimulateIn",
+        "type": "object"
+      },
+      "SimulateOut": {
+        "properties": {
+          "balance_error_m3": {
+            "title": "Balance Error M3",
+            "type": "number"
+          },
+          "final_storage_m3": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Final Storage M3",
+            "type": "object"
+          },
+          "flood_exposure_household_m3": {
+            "title": "Flood Exposure Household M3",
+            "type": "number"
+          },
+          "flooded_m3": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Flooded M3",
+            "type": "object"
+          },
+          "note": {
+            "default": "Screening model. Field-check before any work.",
+            "title": "Note",
+            "type": "string"
+          },
+          "outflow_m3": {
+            "title": "Outflow M3",
+            "type": "number"
+          }
+        },
+        "required": [
+          "flooded_m3",
+          "final_storage_m3",
+          "flood_exposure_household_m3",
+          "outflow_m3",
+          "balance_error_m3"
+        ],
+        "title": "SimulateOut",
+        "type": "object"
       },
       "SlaOut": {
         "additionalProperties": false,
@@ -1778,6 +3020,42 @@
         "title": "SlaOut",
         "type": "object"
       },
+      "SolicitationOut": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "number"
+          },
+          "rater_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rater Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rater_id",
+          "kind",
+          "priority",
+          "status"
+        ],
+        "title": "SolicitationOut",
+        "type": "object"
+      },
       "TaskCompleteIn": {
         "additionalProperties": false,
         "properties": {
@@ -1881,6 +3159,44 @@
           "home"
         ],
         "title": "TechnicianIn",
+        "type": "object"
+      },
+      "TechnicianScoreOut": {
+        "properties": {
+          "block_id": {
+            "title": "Block Id",
+            "type": "string"
+          },
+          "expected_rate": {
+            "title": "Expected Rate",
+            "type": "number"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "observed_rate": {
+            "title": "Observed Rate",
+            "type": "number"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "technician_id": {
+            "title": "Technician Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "technician_id",
+          "block_id",
+          "n",
+          "observed_rate",
+          "expected_rate",
+          "score"
+        ],
+        "title": "TechnicianScoreOut",
         "type": "object"
       },
       "TicketEventOut": {
@@ -2296,6 +3612,147 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VerificationStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/PosteriorPoint"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "latest_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Action"
+          },
+          "latest_p_good": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest P Good"
+          },
+          "n_effective_votes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Effective Votes"
+          },
+          "solicitations": {
+            "items": {
+              "$ref": "#/components/schemas/SolicitationOut"
+            },
+            "title": "Solicitations",
+            "type": "array"
+          },
+          "ticket_id": {
+            "title": "Ticket Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "latest_action",
+          "latest_p_good",
+          "n_effective_votes",
+          "history",
+          "solicitations"
+        ],
+        "title": "VerificationStatus",
+        "type": "object"
+      },
+      "VerificationTask": {
+        "additionalProperties": false,
+        "properties": {
+          "cost_est_inr": {
+            "minimum": 0.0,
+            "title": "Cost Est Inr",
+            "type": "integer"
+          },
+          "created_by_decision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Decision Id"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "geom": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeoPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TaskKind"
+          },
+          "target_id": {
+            "title": "Target Id",
+            "type": "string"
+          },
+          "target_kind": {
+            "$ref": "#/components/schemas/BeliefObjectKind"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "value_score": {
+            "description": "selection-frequency uncertainty / cost",
+            "minimum": 0.0,
+            "title": "Value Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "task_id",
+          "kind",
+          "target_kind",
+          "target_id",
+          "value_score",
+          "cost_est_inr"
+        ],
+        "title": "VerificationTask",
         "type": "object"
       },
       "VerifyOut": {
@@ -2853,17 +4310,77 @@
         ]
       }
     },
-    "/v1/audits/certificate": {
+    "/v1/audits": {
       "get": {
-        "operationId": "get_certificate_v1_audits_certificate_get",
+        "operationId": "list_audits_v1_audits_get",
         "parameters": [
           {
             "in": "query",
-            "name": "scope",
-            "required": true,
+            "name": "stratum",
+            "required": false,
             "schema": {
-              "title": "Scope",
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stratum"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pending_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Pending Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
             }
           }
         ],
@@ -2871,7 +4388,13 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AuditOut"
+                  },
+                  "title": "Response List Audits V1 Audits Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -2887,7 +4410,191 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Get Certificate",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Audits",
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/v1/audits/certificate": {
+      "get": {
+        "description": "Anytime-valid 95% upper bound on the false-closure rate. Only audit_kind='random' audits count.",
+        "operationId": "certificate_v1_audits_certificate_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scope",
+            "required": true,
+            "schema": {
+              "pattern": "^(panchayat|block|district):[\\w\\-.]+$",
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "population",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AuditPopulation",
+              "default": "all_closures"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditCertificate"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Certificate",
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/v1/audits/{audit_id}/result": {
+      "post": {
+        "operationId": "post_result_v1_audits__audit_id__result_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditResultIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Result",
         "tags": [
           "audit"
         ]
@@ -3100,34 +4807,60 @@
         ]
       }
     },
-    "/v1/belief/{object_kind}/{object_id}": {
-      "get": {
-        "operationId": "get_belief_v1_belief__object_kind___object_id__get",
+    "/v1/belief/batch": {
+      "post": {
+        "operationId": "belief_batch_v1_belief_batch_post",
         "parameters": [
           {
-            "in": "path",
-            "name": "object_kind",
-            "required": true,
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
             "schema": {
-              "title": "Object Kind",
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
             }
           },
           {
-            "in": "path",
-            "name": "object_id",
-            "required": true,
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
             "schema": {
-              "title": "Object Id",
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeliefBatchIn"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/BeliefBatchOut"
+                }
               }
             },
             "description": "Successful Response"
@@ -3143,6 +4876,98 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Belief Batch",
+        "tags": [
+          "verification"
+        ]
+      }
+    },
+    "/v1/belief/{object_kind}/{object_id}": {
+      "get": {
+        "operationId": "get_belief_v1_belief__object_kind___object_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "object_kind",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/BeliefObjectKind"
+            }
+          },
+          {
+            "in": "path",
+            "name": "object_id",
+            "required": true,
+            "schema": {
+              "title": "Object Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeliefState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get Belief",
         "tags": [
           "verification"
@@ -3598,8 +5423,119 @@
         ]
       }
     },
+    "/v1/decisions": {
+      "post": {
+        "operationId": "run_decision_v1_decisions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Run Decision",
+        "tags": [
+          "decisions"
+        ]
+      }
+    },
+    "/v1/decisions/voi/tasks": {
+      "get": {
+        "description": "What volunteers should measure next, most useful per rupee first.",
+        "operationId": "voi_tasks_v1_decisions_voi_tasks_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "district_id",
+            "required": true,
+            "schema": {
+              "title": "District Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VerificationTask"
+                  },
+                  "title": "Response Voi Tasks V1 Decisions Voi Tasks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Voi Tasks",
+        "tags": [
+          "decisions"
+        ]
+      }
+    },
     "/v1/decisions/{decision_id}": {
       "get": {
+        "description": "202 while the run is going on, 200 with the card, 422 with the reason if no card could be made.",
         "operationId": "get_decision_v1_decisions__decision_id__get",
         "parameters": [
           {
@@ -3616,7 +5552,78 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionCard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunAccepted"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Decision",
+        "tags": [
+          "decisions"
+        ]
+      }
+    },
+    "/v1/decisions/{decision_id}/rerun": {
+      "post": {
+        "description": "Same question with another budget. Makes a new card; the old one stays in the ledger.",
+        "operationId": "rerun_v1_decisions__decision_id__rerun_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "decision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Decision Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "budget_inr",
+            "required": true,
+            "schema": {
+              "minimum": 0,
+              "title": "Budget Inr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunAccepted"
+                }
               }
             },
             "description": "Successful Response"
@@ -3632,7 +5639,12 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Get Decision",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rerun",
         "tags": [
           "decisions"
         ]
@@ -3869,6 +5881,148 @@
         "summary": "Export the Evidence Pack for a decision_id (or any ledger ref_id, e.g. ticket)",
         "tags": [
           "ledger"
+        ]
+      }
+    },
+    "/v1/flow/edges/{edge_id}": {
+      "get": {
+        "operationId": "edge_v1_flow_edges__edge_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "edge_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Edge Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edge",
+        "tags": [
+          "flow"
+        ]
+      }
+    },
+    "/v1/flow/graph": {
+      "get": {
+        "operationId": "graph_v1_flow_graph_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "district_id",
+            "required": true,
+            "schema": {
+              "title": "District Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Graph",
+        "tags": [
+          "flow"
+        ]
+      }
+    },
+    "/v1/flow/simulate": {
+      "post": {
+        "description": "What happens in this storm if these channels are blocked? Nothing is stored.",
+        "operationId": "run_simulation_v1_flow_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Run Simulation",
+        "tags": [
+          "flow"
         ]
       }
     },
@@ -4758,6 +6912,7 @@
     },
     "/v1/reach/reachability": {
       "get": {
+        "description": "Blind spots first.",
         "operationId": "reachability_v1_reach_reachability_get",
         "parameters": [
           {
@@ -4774,7 +6929,13 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReachabilityItem"
+                  },
+                  "title": "Response Reachability V1 Reach Reachability Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -4790,9 +6951,683 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Reachability",
         "tags": [
           "reach"
+        ]
+      }
+    },
+    "/v1/reach/signal-samples": {
+      "delete": {
+        "description": "Erase where and when samples were taken, after the consent was withdrawn with M1's route.\n\nAnyone signed in may call it: it only finishes an erasure that is already due, and it can be repeated.",
+        "operationId": "forget_signal_samples_v1_reach_signal_samples_delete",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "consent_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Consent Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Forget Signal Samples",
+        "tags": [
+          "reach"
+        ]
+      },
+      "post": {
+        "operationId": "add_signal_sample_v1_reach_signal_samples_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignalSampleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Signal Sample",
+        "tags": [
+          "reach"
+        ]
+      }
+    },
+    "/v1/reach/{layer}": {
+      "get": {
+        "description": "GeoJSON for lists and details. Use the vector tiles to draw whole districts.\n\ngap-map: evidence_status is never \"no coverage\"; without agreeing field samples it is \"unverified_gap\".",
+        "operationId": "map_layer_v1_reach__layer__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "layer",
+            "required": true,
+            "schema": {
+              "enum": [
+                "gap-map",
+                "towers",
+                "candidates",
+                "habitations"
+              ],
+              "title": "Layer",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "district_id",
+            "required": true,
+            "schema": {
+              "title": "District Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 5000,
+              "maximum": 20000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureCollection"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Map Layer",
+        "tags": [
+          "reach"
+        ]
+      }
+    },
+    "/v1/risk/assets": {
+      "get": {
+        "operationId": "risk_assets_v1_risk_assets_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 500,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RiskAssetOut"
+                  },
+                  "title": "Response Risk Assets V1 Risk Assets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Risk Assets",
+        "tags": [
+          "scoring"
+        ]
+      }
+    },
+    "/v1/risk/preventive-candidates": {
+      "get": {
+        "description": "Candidate-shaped rows (kind=preventive_visit) that M3's engine optimises. M2 does NOT run the optimiser.",
+        "operationId": "preventive_candidates_v1_risk_preventive_candidates_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "district_id",
+            "required": true,
+            "schema": {
+              "title": "District Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 500,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Candidate"
+                  },
+                  "title": "Response Preventive Candidates V1 Risk Preventive Candidates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preventive Candidates",
+        "tags": [
+          "scoring"
+        ]
+      }
+    },
+    "/v1/scores/blocks/{block_id}": {
+      "get": {
+        "operationId": "block_scores_v1_scores_blocks__block_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "block_id",
+            "required": true,
+            "schema": {
+              "title": "Block Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockScoreOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Block Scores",
+        "tags": [
+          "scoring"
+        ]
+      }
+    },
+    "/v1/scores/panchayats/{panchayat_id}/delay-cause-mix": {
+      "get": {
+        "operationId": "delay_cause_mix_v1_scores_panchayats__panchayat_id__delay_cause_mix_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "panchayat_id",
+            "required": true,
+            "schema": {
+              "title": "Panchayat Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DelayMixOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delay Cause Mix",
+        "tags": [
+          "scoring"
+        ]
+      }
+    },
+    "/v1/scores/technicians/ranking": {
+      "get": {
+        "description": "Per-person league table: ADMIN only, and only technicians who consented to publication.",
+        "operationId": "ranking_v1_scores_technicians_ranking_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "block_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Block Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TechnicianScoreOut"
+                  },
+                  "title": "Response Ranking V1 Scores Technicians Ranking Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ranking",
+        "tags": [
+          "scoring"
+        ]
+      }
+    },
+    "/v1/scores/technicians/{technician_id}": {
+      "get": {
+        "operationId": "technician_score_v1_scores_technicians__technician_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "technician_id",
+            "required": true,
+            "schema": {
+              "title": "Technician Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TechnicianScoreOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Technician Score",
+        "tags": [
+          "scoring"
         ]
       }
     },
@@ -5733,6 +8568,85 @@
         "summary": "Create User",
         "tags": [
           "registry"
+        ]
+      }
+    },
+    "/v1/verification/{ticket_id}": {
+      "get": {
+        "operationId": "verification_status_v1_verification__ticket_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-dev-subject",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Verification Status",
+        "tags": [
+          "verification"
         ]
       }
     }
