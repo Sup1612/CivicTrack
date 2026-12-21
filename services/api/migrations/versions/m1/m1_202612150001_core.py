@@ -232,27 +232,10 @@ CREATE INDEX ix_staff_access_log_user_id ON staff_access_log(user_id);
 CREATE VIEW tiles_assets AS SELECT id, asset_class, name, short_code, panchayat_id, block_id, geom FROM assets;
 """
 
-# Sprint-0 DDL for tables OWNED BY M2/M3 (agreed columns only). Owners extend them in their own branches.
+# Sprint-0 DDL for tables OWNED BY M3 (agreed columns only); M3's migration extends them in place.
+# M2's tables (belief_states, rater_reliability, solicitations, audits, audit_certificates, technician_scores,
+# asset_hazards) are created by M2's own migration (m2_202612201000) with M2's column types.
 FOREIGN_DDL = """
-CREATE TABLE belief_states (object_kind varchar(10) NOT NULL, object_id varchar(80) NOT NULL,
-  p_good double precision NOT NULL, ci_low double precision NOT NULL, ci_high double precision NOT NULL,
-  n_effective_votes double precision NOT NULL DEFAULT 0, updated_at timestamptz NOT NULL DEFAULT now(),
-  ledger_ref varchar(80), PRIMARY KEY (object_kind, object_id));
-CREATE TABLE rater_reliability (rater_id uuid PRIMARY KEY REFERENCES raters(id), tpr double precision,
-  fpr double precision, n_votes integer NOT NULL DEFAULT 0, updated_at timestamptz NOT NULL DEFAULT now());
-CREATE TABLE solicitations (id uuid PRIMARY KEY, ticket_id uuid REFERENCES tickets(id), rater_id uuid,
-  kind varchar(24), priority double precision, created_at timestamptz NOT NULL DEFAULT now());
-CREATE TABLE audits (audit_id uuid PRIMARY KEY, ticket_id uuid REFERENCES tickets(id), stratum varchar(64),
-  audit_kind varchar(10) CHECK (audit_kind IN ('random','targeted')), population varchar(30),
-  sampled_at timestamptz, audited_at timestamptz, auditor_id uuid, still_broken boolean);
-CREATE TABLE audit_certificates (id uuid PRIMARY KEY, scope varchar(120), population varchar(30), n_audits integer,
-  n_false_closures integer, upper_bound double precision, confidence double precision, method varchar(30),
-  computed_at timestamptz, ledger_ref varchar(80));
-CREATE TABLE technician_scores (technician_id uuid PRIMARY KEY REFERENCES technicians(id), score double precision,
-  updated_at timestamptz, detail jsonb);
-CREATE TABLE asset_hazards (asset_id uuid PRIMARY KEY REFERENCES assets(id), model varchar(40), params jsonb,
-  updated_at timestamptz);
-
 CREATE TABLE habitations (id varchar(80) PRIMARY KEY, pop integer, deprivation_idx double precision,
   panchayat_id varchar(64), block_id varchar(64), geom geometry(Geometry,4326));
 CREATE TABLE asset_context (asset_id uuid PRIMARY KEY REFERENCES assets(id), pop_served double precision,

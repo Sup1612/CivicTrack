@@ -11,7 +11,7 @@ from alembic import op
 revision = "m3_202612191200_spatial"  # Alembic stores at most 32 characters
 down_revision = None
 branch_labels = ("m3",)
-depends_on = "m1_202612150001_core"
+depends_on = ("m1_202612150001_core", "m2_202612201000")  # tiles_flow_edges joins M2's belief_states
 
 MARK = "created by m3_202612191200"
 NOW = "timestamptz NOT NULL DEFAULT now()"
