@@ -1,0 +1,22 @@
+# OWNER: M1. Tunable dispatch/priority parameters. Version is registered in data_versions on load (sha256 of file).
+version: "2026-12-18.1"
+# fault -> (severity 1..5, severity weight in the priority formula)
+faults:
+  SOURCE_DRY:     {severity: 5, weight: 5.0}
+  PUMP_FAILURE:   {severity: 4, weight: 4.0}
+  POWER_FAILURE:  {severity: 4, weight: 3.5}
+  FILTER_RO:      {severity: 4, weight: 4.0}   # unsafe water is as bad as no water
+  PAYMENT_MODULE: {severity: 3, weight: 2.5}
+  VANDALISM:      {severity: 3, weight: 2.5}
+  LEAK:           {severity: 2, weight: 1.5}
+  OTHER:          {severity: 2, weight: 1.0}
+priority:
+  p0: 500          # people
+  d0_m: 1500       # meters
+  eps_h: 1.0
+  working_p_good: 0.8
+cost:
+  rural_speed_kmh: 25
+  skill_mismatch_min: 30
+  workload_penalty_per_job: 10
+  spare_part_wait_min_per_h: 60

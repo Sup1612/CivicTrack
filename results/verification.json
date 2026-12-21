@@ -1,0 +1,972 @@
+{
+  "baseline": {
+    "all_cycles": {
+      "claim_closes": {
+        "false_close_among_verified": 0.21262361838278068,
+        "false_close_ci95": [
+          0.19927095420257754,
+          0.2266177909389769
+        ],
+        "false_reopen_rate": 0.0,
+        "median_hours_to_close": 0.0,
+        "median_votes_to_close": 0.0,
+        "n_cycles": 3438,
+        "n_verified": 3438,
+        "p90_hours_to_close": 0.0,
+        "p_close_given_broken": 1.0,
+        "reopen_share": 0.0,
+        "verified_close_share": 1.0
+      },
+      "majority_unweighted": {
+        "false_close_among_verified": 0.0260707635009311,
+        "false_close_ci95": [
+          0.01934487827175603,
+          0.03505154054727861
+        ],
+        "false_reopen_rate": 0.0328777244181751,
+        "median_hours_to_close": 11.8862006666659,
+        "median_votes_to_close": 2.0,
+        "n_cycles": 3438,
+        "n_verified": 1611,
+        "p90_hours_to_close": 33.49878866666677,
+        "p_close_given_broken": 0.057455540355677154,
+        "reopen_share": 0.1820826061663758,
+        "verified_close_share": 0.468586387434555
+      },
+      "protocol": {
+        "false_close_among_verified": 0.025797691785471828,
+        "false_close_ci95": [
+          0.018852200916217775,
+          0.035210198192799746
+        ],
+        "false_reopen_rate": 0.009235315847801994,
+        "median_hours_to_close": 12.295263888889167,
+        "median_votes_to_close": 2.0,
+        "n_cycles": 3438,
+        "n_verified": 1473,
+        "p90_hours_to_close": 34.6478661777779,
+        "p_close_given_broken": 0.05198358413132695,
+        "reopen_share": 0.1303083187899942,
+        "verified_close_share": 0.42844677137870857
+      },
+      "single_reporter": {
+        "false_close_among_verified": 0.06907037358818419,
+        "false_close_ci95": [
+          0.05941331807580398,
+          0.08016331199280093
+        ],
+        "false_reopen_rate": 0.17657923900997413,
+        "median_hours_to_close": 3.8931006666666974,
+        "median_votes_to_close": 1.0,
+        "n_cycles": 3438,
+        "n_verified": 2302,
+        "p90_hours_to_close": 15.281080355555472,
+        "p_close_given_broken": 0.21751025991792067,
+        "reopen_share": 0.30511925538103546,
+        "verified_close_share": 0.6695753344968005
+      }
+    },
+    "curve": [
+      {
+        "alpha": 0.2,
+        "false_close_among_verified": 0.04380403458213256,
+        "median_votes_to_close": 2.0,
+        "policy": "protocol",
+        "verified_close_share": 0.504653868528214
+      },
+      {
+        "alpha": 0.1,
+        "false_close_among_verified": 0.028169014084507043,
+        "median_votes_to_close": 2.0,
+        "policy": "protocol",
+        "verified_close_share": 0.45433391506689935
+      },
+      {
+        "alpha": 0.05,
+        "false_close_among_verified": 0.025797691785471828,
+        "median_votes_to_close": 2.0,
+        "policy": "protocol",
+        "verified_close_share": 0.42844677137870857
+      },
+      {
+        "alpha": 0.02,
+        "false_close_among_verified": 0.03389830508474576,
+        "median_votes_to_close": 3.0,
+        "policy": "protocol",
+        "verified_close_share": 0.01716114019778941
+      },
+      {
+        "alpha": 0.01,
+        "false_close_among_verified": 0.0,
+        "median_votes_to_close": 3.0,
+        "policy": "protocol",
+        "verified_close_share": 0.00029086678301337986
+      },
+      {
+        "alpha": 0.005,
+        "false_close_among_verified": null,
+        "median_votes_to_close": null,
+        "policy": "protocol",
+        "verified_close_share": 0.0
+      },
+      {
+        "false_close_among_verified": 0.06907037358818419,
+        "margin": 1,
+        "median_votes_to_close": 1.0,
+        "policy": "majority_unweighted",
+        "verified_close_share": 0.6695753344968005
+      },
+      {
+        "false_close_among_verified": 0.0260707635009311,
+        "margin": 2,
+        "median_votes_to_close": 2.0,
+        "policy": "majority_unweighted",
+        "verified_close_share": 0.468586387434555
+      },
+      {
+        "false_close_among_verified": 0.04,
+        "margin": 3,
+        "median_votes_to_close": 3.0,
+        "policy": "majority_unweighted",
+        "verified_close_share": 0.036358347876672484
+      },
+      {
+        "false_close_among_verified": 0.06907037358818419,
+        "median_votes_to_close": 1.0,
+        "policy": "single_reporter",
+        "verified_close_share": 0.6695753344968005
+      },
+      {
+        "false_close_among_verified": 0.21262361838278068,
+        "median_votes_to_close": 0.0,
+        "policy": "claim_closes",
+        "verified_close_share": 1.0
+      }
+    ],
+    "n_cycles_all": 3438,
+    "n_cycles_test_half": 1719,
+    "reliability_fit": {
+      "n_raters_fitted": 2990,
+      "rmse_fpr": 0.1250156855171564,
+      "rmse_tpr": 0.11610411762071303
+    },
+    "scenario": "baseline",
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "test_half": {
+      "claim_closes": {
+        "false_close_among_verified": 0.20477021524141942,
+        "false_close_ci95": [
+          0.18636196968908678,
+          0.2244950702152201
+        ],
+        "false_reopen_rate": 0.0,
+        "median_hours_to_close": 0.0,
+        "median_votes_to_close": 0.0,
+        "n_cycles": 1719,
+        "n_verified": 1719,
+        "p90_hours_to_close": 0.0,
+        "p_close_given_broken": 1.0,
+        "reopen_share": 0.0,
+        "verified_close_share": 1.0
+      },
+      "majority_unweighted": {
+        "false_close_among_verified": 0.02599009900990099,
+        "false_close_ci95": [
+          0.0170608646282136,
+          0.03940532286451897
+        ],
+        "false_reopen_rate": 0.03145574250182882,
+        "median_hours_to_close": 11.86317949999966,
+        "median_votes_to_close": 2.0,
+        "n_cycles": 1719,
+        "n_verified": 808,
+        "p90_hours_to_close": 33.60823029999994,
+        "p_close_given_broken": 0.05965909090909091,
+        "reopen_share": 0.17452006980802792,
+        "verified_close_share": 0.4700407213496219
+      },
+      "protocol": {
+        "false_close_among_verified": 0.022972972972972974,
+        "false_close_ci95": [
+          0.014391750108336314,
+          0.03648144655073734
+        ],
+        "false_reopen_rate": 0.005852231163130944,
+        "median_hours_to_close": 12.2303196111111,
+        "median_votes_to_close": 2.0,
+        "n_cycles": 1719,
+        "n_verified": 740,
+        "p90_hours_to_close": 34.521252066666925,
+        "p_close_given_broken": 0.048295454545454544,
+        "reopen_share": 0.12158231529959279,
+        "verified_close_share": 0.4304828388598022
+      },
+      "protocol_ds": {
+        "false_close_among_verified": 0.020463847203274217,
+        "false_close_ci95": [
+          0.01243981264434694,
+          0.03348810456336772
+        ],
+        "false_reopen_rate": 0.005852231163130944,
+        "median_hours_to_close": 12.217790666666588,
+        "median_votes_to_close": 2.0,
+        "n_cycles": 1719,
+        "n_verified": 733,
+        "p90_hours_to_close": 34.49580451111134,
+        "p_close_given_broken": 0.04261363636363636,
+        "reopen_share": 0.11751018033740547,
+        "verified_close_share": 0.4264107038976149
+      },
+      "single_reporter": {
+        "false_close_among_verified": 0.06057945566286216,
+        "false_close_ci95": [
+          0.0481468253786262,
+          0.07596626255936975
+        ],
+        "false_reopen_rate": 0.18141916605705927,
+        "median_hours_to_close": 3.8553564444446238,
+        "median_votes_to_close": 1.0,
+        "n_cycles": 1719,
+        "n_verified": 1139,
+        "p90_hours_to_close": 14.773168066666404,
+        "p_close_given_broken": 0.19602272727272727,
+        "reopen_share": 0.30831878999418266,
+        "verified_close_share": 0.6625945317044794
+      }
+    }
+  },
+  "scenarios": {
+    "collusion": {
+      "all_cycles": {
+        "claim_closes": {
+          "false_close_among_verified": 0.22074618428490672,
+          "false_close_ci95": [
+            0.20738644183846536,
+            0.2347117028103524
+          ],
+          "false_reopen_rate": 0.0,
+          "median_hours_to_close": 0.0,
+          "median_votes_to_close": 0.0,
+          "n_cycles": 3538,
+          "n_verified": 3538,
+          "p90_hours_to_close": 0.0,
+          "p_close_given_broken": 1.0,
+          "reopen_share": 0.0,
+          "verified_close_share": 1.0
+        },
+        "majority_unweighted": {
+          "false_close_among_verified": 0.07301740812379111,
+          "false_close_ci95": [
+            0.06257837158432276,
+            0.08503986332321074
+          ],
+          "false_reopen_rate": 0.025027203482045703,
+          "median_hours_to_close": 8.0791534444445,
+          "median_votes_to_close": 2.0,
+          "n_cycles": 3538,
+          "n_verified": 2068,
+          "p90_hours_to_close": 26.277483022222164,
+          "p_close_given_broken": 0.19334186939820744,
+          "reopen_share": 0.1554550593555681,
+          "verified_close_share": 0.5845110231769362
+        },
+        "protocol": {
+          "false_close_among_verified": 0.0728952772073922,
+          "false_close_ci95": [
+            0.06217215815993007,
+            0.08529964487982478
+          ],
+          "false_reopen_rate": 0.00544069640914037,
+          "median_hours_to_close": 8.219112444444363,
+          "median_votes_to_close": 2.0,
+          "n_cycles": 3538,
+          "n_verified": 1948,
+          "p90_hours_to_close": 26.601939488888952,
+          "p_close_given_broken": 0.18181818181818182,
+          "reopen_share": 0.10994912379875636,
+          "verified_close_share": 0.5505935556811759
+        },
+        "single_reporter": {
+          "false_close_among_verified": 0.09917355371900827,
+          "false_close_ci95": [
+            0.0881498804583102,
+            0.11140737292830528
+          ],
+          "false_reopen_rate": 0.14943779470438884,
+          "median_hours_to_close": 3.1551411111111065,
+          "median_votes_to_close": 1.0,
+          "n_cycles": 3538,
+          "n_verified": 2541,
+          "p90_hours_to_close": 11.865803888888877,
+          "p_close_given_broken": 0.322663252240717,
+          "reopen_share": 0.2659694742792538,
+          "verified_close_share": 0.7182023742227247
+        }
+      },
+      "curve": [
+        {
+          "alpha": 0.2,
+          "false_close_among_verified": 0.0969615728328865,
+          "median_votes_to_close": 2.0,
+          "policy": "protocol",
+          "verified_close_share": 0.6325607687959299
+        },
+        {
+          "alpha": 0.1,
+          "false_close_among_verified": 0.0784218217243059,
+          "median_votes_to_close": 2.0,
+          "policy": "protocol",
+          "verified_close_share": 0.580271339739966
+        },
+        {
+          "alpha": 0.05,
+          "false_close_among_verified": 0.0728952772073922,
+          "median_votes_to_close": 2.0,
+          "policy": "protocol",
+          "verified_close_share": 0.5505935556811759
+        },
+        {
+          "alpha": 0.02,
+          "false_close_among_verified": 0.09836065573770492,
+          "median_votes_to_close": 3.0,
+          "policy": "protocol",
+          "verified_close_share": 0.017241379310344827
+        },
+        {
+          "alpha": 0.01,
+          "false_close_among_verified": 0.0,
+          "median_votes_to_close": 3.0,
+          "policy": "protocol",
+          "verified_close_share": 0.0005652911249293386
+        },
+        {
+          "alpha": 0.005,
+          "false_close_among_verified": null,
+          "median_votes_to_close": null,
+          "policy": "protocol",
+          "verified_close_share": 0.0
+        },
+        {
+          "false_close_among_verified": 0.09917355371900827,
+          "margin": 1,
+          "median_votes_to_close": 1.0,
+          "policy": "majority_unweighted",
+          "verified_close_share": 0.7182023742227247
+        },
+        {
+          "false_close_among_verified": 0.07301740812379111,
+          "margin": 2,
+          "median_votes_to_close": 2.0,
+          "policy": "majority_unweighted",
+          "verified_close_share": 0.5845110231769362
+        },
+        {
+          "false_close_among_verified": 0.0821917808219178,
+          "margin": 3,
+          "median_votes_to_close": 3.0,
+          "policy": "majority_unweighted",
+          "verified_close_share": 0.041266252119841716
+        },
+        {
+          "false_close_among_verified": 0.09917355371900827,
+          "median_votes_to_close": 1.0,
+          "policy": "single_reporter",
+          "verified_close_share": 0.7182023742227247
+        },
+        {
+          "false_close_among_verified": 0.22074618428490672,
+          "median_votes_to_close": 0.0,
+          "policy": "claim_closes",
+          "verified_close_share": 1.0
+        }
+      ],
+      "n_cycles_all": 3538,
+      "n_cycles_test_half": 1769,
+      "reliability_fit": {
+        "n_raters_fitted": 3303,
+        "rmse_fpr": 0.12767649679600096,
+        "rmse_tpr": 0.11743150626265464
+      },
+      "scenario": "collusion",
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "test_half": {
+        "claim_closes": {
+          "false_close_among_verified": 0.22159412097230075,
+          "false_close_ci95": [
+            0.2028548138959544,
+            0.24153999272410687
+          ],
+          "false_reopen_rate": 0.0,
+          "median_hours_to_close": 0.0,
+          "median_votes_to_close": 0.0,
+          "n_cycles": 1769,
+          "n_verified": 1769,
+          "p90_hours_to_close": 0.0,
+          "p_close_given_broken": 1.0,
+          "reopen_share": 0.0,
+          "verified_close_share": 1.0
+        },
+        "majority_unweighted": {
+          "false_close_among_verified": 0.07034220532319392,
+          "false_close_ci95": [
+            0.05640143091622512,
+            0.08740953466800647
+          ],
+          "false_reopen_rate": 0.024691358024691357,
+          "median_hours_to_close": 8.150635388888986,
+          "median_votes_to_close": 2.0,
+          "n_cycles": 1769,
+          "n_verified": 1052,
+          "p90_hours_to_close": 26.663619833333676,
+          "p_close_given_broken": 0.18877551020408162,
+          "reopen_share": 0.15488976823063877,
+          "verified_close_share": 0.5946862634256642
+        },
+        "protocol": {
+          "false_close_among_verified": 0.06861755802219979,
+          "false_close_ci95": [
+            0.054485836376875485,
+            0.08608086288459488
+          ],
+          "false_reopen_rate": 0.005083514887436456,
+          "median_hours_to_close": 8.250279888889054,
+          "median_votes_to_close": 2.0,
+          "n_cycles": 1769,
+          "n_verified": 991,
+          "p90_hours_to_close": 26.770187888888813,
+          "p_close_given_broken": 0.17346938775510204,
+          "reopen_share": 0.10853589598643301,
+          "verified_close_share": 0.5602035048049746
+        },
+        "protocol_ds": {
+          "false_close_among_verified": 0.06537282941777324,
+          "false_close_ci95": [
+            0.05152485954584458,
+            0.08261842458050908
+          ],
+          "false_reopen_rate": 0.005809731299927378,
+          "median_hours_to_close": 8.22062877777762,
+          "median_votes_to_close": 2.0,
+          "n_cycles": 1769,
+          "n_verified": 979,
+          "p90_hours_to_close": 27.03755068888923,
+          "p_close_given_broken": 0.16326530612244897,
+          "reopen_share": 0.10288298473713962,
+          "verified_close_share": 0.5534200113058225
+        },
+        "single_reporter": {
+          "false_close_among_verified": 0.10103420843277645,
+          "false_close_ci95": [
+            0.08557010740198494,
+            0.11892949032702403
+          ],
+          "false_reopen_rate": 0.15541031227305738,
+          "median_hours_to_close": 3.0309954444446703,
+          "median_votes_to_close": 1.0,
+          "n_cycles": 1769,
+          "n_verified": 1257,
+          "p90_hours_to_close": 11.575744955555638,
+          "p_close_given_broken": 0.3239795918367347,
+          "reopen_share": 0.2707744488411532,
+          "verified_close_share": 0.7105709440361786
+        }
+      }
+    },
+    "low_participation": {
+      "all_cycles": {
+        "claim_closes": {
+          "false_close_among_verified": 0.22347029263966894,
+          "false_close_ci95": [
+            0.2097507732591751,
+            0.23781713189470047
+          ],
+          "false_reopen_rate": 0.0,
+          "median_hours_to_close": 0.0,
+          "median_votes_to_close": 0.0,
+          "n_cycles": 3383,
+          "n_verified": 3383,
+          "p90_hours_to_close": 0.0,
+          "p_close_given_broken": 1.0,
+          "reopen_share": 0.0,
+          "verified_close_share": 1.0
+        },
+        "majority_unweighted": {
+          "false_close_among_verified": 0.05701754385964912,
+          "false_close_ci95": [
+            0.03362035493861083,
+            0.09509511286354373
+          ],
+          "false_reopen_rate": 0.0034259611724400457,
+          "median_hours_to_close": 17.37554733333309,
+          "median_votes_to_close": 2.0,
+          "n_cycles": 3383,
+          "n_verified": 228,
+          "p90_hours_to_close": 43.72504839999947,
+          "p_close_given_broken": 0.017195767195767195,
+          "reopen_share": 0.04020100502512563,
+          "verified_close_share": 0.06739580254212238
+        },
+        "protocol": {
+          "false_close_among_verified": 0.0594059405940594,
+          "false_close_ci95": [
+            0.03430546592767539,
+            0.10095193588031676
+          ],
+          "false_reopen_rate": 0.00038066235249333843,
+          "median_hours_to_close": 17.079378388888813,
+          "median_votes_to_close": 2.0,
+          "n_cycles": 3383,
+          "n_verified": 202,
+          "p90_hours_to_close": 43.62960899999953,
+          "p_close_given_broken": 0.015873015873015872,
+          "reopen_share": 0.017144546260715342,
+          "verified_close_share": 0.059710316287318946
+        },
+        "single_reporter": {
+          "false_close_among_verified": 0.09593777009507347,
+          "false_close_ci95": [
+            0.08028029871394687,
+            0.11426958647280042
+          ],
+          "false_reopen_rate": 0.09288161400837457,
+          "median_hours_to_close": 8.322474444444197,
+          "median_votes_to_close": 1.0,
+          "n_cycles": 3383,
+          "n_verified": 1157,
+          "p90_hours_to_close": 32.52892040000006,
+          "p_close_given_broken": 0.14682539682539683,
+          "reopen_share": 0.19627549512267217,
+          "verified_close_share": 0.3420041383387526
+        }
+      },
+      "curve": [
+        {
+          "alpha": 0.2,
+          "false_close_among_verified": 0.0547945205479452,
+          "median_votes_to_close": 2.0,
+          "policy": "protocol",
+          "verified_close_share": 0.06473544191545966
+        },
+        {
+          "alpha": 0.1,
+          "false_close_among_verified": 0.05714285714285714,
+          "median_votes_to_close": 2.0,
+          "policy": "protocol",
+          "verified_close_share": 0.06207508128879693
+        },
+        {
+          "alpha": 0.05,
+          "false_close_among_verified": 0.0594059405940594,
+          "median_votes_to_close": 2.0,
+          "policy": "protocol",
+          "verified_close_share": 0.059710316287318946
+        },
+        {
+          "alpha": 0.02,
+          "false_close_among_verified": null,
+          "median_votes_to_close": null,
+          "policy": "protocol",
+          "verified_close_share": 0.0
+        },
+        {
+          "alpha": 0.01,
+          "false_close_among_verified": null,
+          "median_votes_to_close": null,
+          "policy": "protocol",
+          "verified_close_share": 0.0
+        },
+        {
+          "alpha": 0.005,
+          "false_close_among_verified": null,
+          "median_votes_to_close": null,
+          "policy": "protocol",
+          "verified_close_share": 0.0
+        },
+        {
+          "false_close_among_verified": 0.09593777009507347,
+          "margin": 1,
+          "median_votes_to_close": 1.0,
+          "policy": "majority_unweighted",
+          "verified_close_share": 0.3420041383387526
+        },
+        {
+          "false_close_among_verified": 0.05701754385964912,
+          "margin": 2,
+          "median_votes_to_close": 2.0,
+          "policy": "majority_unweighted",
+          "verified_close_share": 0.06739580254212238
+        },
+        {
+          "false_close_among_verified": null,
+          "margin": 3,
+          "median_votes_to_close": null,
+          "policy": "majority_unweighted",
+          "verified_close_share": 0.0
+        },
+        {
+          "false_close_among_verified": 0.09593777009507347,
+          "median_votes_to_close": 1.0,
+          "policy": "single_reporter",
+          "verified_close_share": 0.3420041383387526
+        },
+        {
+          "false_close_among_verified": 0.22347029263966894,
+          "median_votes_to_close": 0.0,
+          "policy": "claim_closes",
+          "verified_close_share": 1.0
+        }
+      ],
+      "n_cycles_all": 3383,
+      "n_cycles_test_half": 1692,
+      "reliability_fit": {
+        "n_raters_fitted": 1102,
+        "rmse_fpr": 0.12454818251558582,
+        "rmse_tpr": 0.11560595602579687
+      },
+      "scenario": "low_participation",
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "test_half": {
+        "claim_closes": {
+          "false_close_among_verified": 0.22458628841607564,
+          "false_close_ci95": [
+            0.20533844282237929,
+            0.24508192662722023
+          ],
+          "false_reopen_rate": 0.0,
+          "median_hours_to_close": 0.0,
+          "median_votes_to_close": 0.0,
+          "n_cycles": 1692,
+          "n_verified": 1692,
+          "p90_hours_to_close": 0.0,
+          "p_close_given_broken": 1.0,
+          "reopen_share": 0.0,
+          "verified_close_share": 1.0
+        },
+        "majority_unweighted": {
+          "false_close_among_verified": 0.04310344827586207,
+          "false_close_ci95": [
+            0.018549292808975083,
+            0.09694983270336788
+          ],
+          "false_reopen_rate": 0.0022865853658536584,
+          "median_hours_to_close": 19.635007222222384,
+          "median_votes_to_close": 2.0,
+          "n_cycles": 1692,
+          "n_verified": 116,
+          "p90_hours_to_close": 44.097368055555535,
+          "p_close_given_broken": 0.013157894736842105,
+          "reopen_share": 0.03900709219858156,
+          "verified_close_share": 0.06855791962174941
+        },
+        "protocol": {
+          "false_close_among_verified": 0.0392156862745098,
+          "false_close_ci95": [
+            0.015353823095438889,
+            0.09652657175875834
+          ],
+          "false_reopen_rate": 0.0007621951219512195,
+          "median_hours_to_close": 17.37554733333309,
+          "median_votes_to_close": 2.0,
+          "n_cycles": 1692,
+          "n_verified": 102,
+          "p90_hours_to_close": 43.768312533332754,
+          "p_close_given_broken": 0.010526315789473684,
+          "reopen_share": 0.01773049645390071,
+          "verified_close_share": 0.06028368794326241
+        },
+        "protocol_ds": {
+          "false_close_among_verified": 0.0392156862745098,
+          "false_close_ci95": [
+            0.015353823095438889,
+            0.09652657175875834
+          ],
+          "false_reopen_rate": 0.0007621951219512195,
+          "median_hours_to_close": 17.37554733333309,
+          "median_votes_to_close": 2.0,
+          "n_cycles": 1692,
+          "n_verified": 102,
+          "p90_hours_to_close": 43.768312533332754,
+          "p_close_given_broken": 0.010526315789473684,
+          "reopen_share": 0.016548463356973995,
+          "verified_close_share": 0.06028368794326241
+        },
+        "single_reporter": {
+          "false_close_among_verified": 0.0975609756097561,
+          "false_close_ci95": [
+            0.0758954799913197,
+            0.12457745238322725
+          ],
+          "false_reopen_rate": 0.0899390243902439,
+          "median_hours_to_close": 8.714900722222183,
+          "median_votes_to_close": 1.0,
+          "n_cycles": 1692,
+          "n_verified": 574,
+          "p90_hours_to_close": 33.63997815555568,
+          "p_close_given_broken": 0.14736842105263157,
+          "reopen_share": 0.1908983451536643,
+          "verified_close_share": 0.3392434988179669
+        }
+      }
+    },
+    "remote_spam": {
+      "all_cycles": {
+        "claim_closes": {
+          "false_close_among_verified": 0.22804005722460657,
+          "false_close_ci95": [
+            0.2144328255416216,
+            0.24224449303147408
+          ],
+          "false_reopen_rate": 0.0,
+          "median_hours_to_close": 0.0,
+          "median_votes_to_close": 0.0,
+          "n_cycles": 3495,
+          "n_verified": 3495,
+          "p90_hours_to_close": 0.0,
+          "p_close_given_broken": 1.0,
+          "reopen_share": 0.0,
+          "verified_close_share": 1.0
+        },
+        "majority_unweighted": {
+          "false_close_among_verified": 0.07453973955994611,
+          "false_close_ci95": [
+            0.06434860434769057,
+            0.08619619453000649
+          ],
+          "false_reopen_rate": 0.023721275018532245,
+          "median_hours_to_close": 9.962159666666821,
+          "median_votes_to_close": 2.0,
+          "n_cycles": 3495,
+          "n_verified": 2227,
+          "p90_hours_to_close": 23.116894933333473,
+          "p_close_given_broken": 0.20828105395232122,
+          "reopen_share": 0.14163090128755365,
+          "verified_close_share": 0.6371959942775394
+        },
+        "protocol": {
+          "false_close_among_verified": 0.03742613263296126,
+          "false_close_ci95": [
+            0.02899852991858207,
+            0.04818144736262378
+          ],
+          "false_reopen_rate": 0.009266123054114159,
+          "median_hours_to_close": 12.995007222222227,
+          "median_votes_to_close": 2.0,
+          "n_cycles": 3495,
+          "n_verified": 1523,
+          "p90_hours_to_close": 35.10965539999999,
+          "p_close_given_broken": 0.07151819322459223,
+          "reopen_share": 0.13676680972818311,
+          "verified_close_share": 0.4357653791130186
+        },
+        "single_reporter": {
+          "false_close_among_verified": 0.10576540755467197,
+          "false_close_ci95": [
+            0.09434134981889929,
+            0.11839199554112652
+          ],
+          "false_reopen_rate": 0.1508524833209785,
+          "median_hours_to_close": 3.513838777777778,
+          "median_votes_to_close": 1.0,
+          "n_cycles": 3495,
+          "n_verified": 2515,
+          "p90_hours_to_close": 11.931140288888763,
+          "p_close_given_broken": 0.3337515683814304,
+          "reopen_share": 0.26838340486409157,
+          "verified_close_share": 0.7195994277539342
+        }
+      },
+      "curve": [
+        {
+          "alpha": 0.2,
+          "false_close_among_verified": 0.07253086419753087,
+          "median_votes_to_close": 3.0,
+          "policy": "protocol",
+          "verified_close_share": 0.5562231759656653
+        },
+        {
+          "alpha": 0.1,
+          "false_close_among_verified": 0.04169184290030212,
+          "median_votes_to_close": 2.0,
+          "policy": "protocol",
+          "verified_close_share": 0.47353361945636624
+        },
+        {
+          "alpha": 0.05,
+          "false_close_among_verified": 0.03742613263296126,
+          "median_votes_to_close": 2.0,
+          "policy": "protocol",
+          "verified_close_share": 0.4357653791130186
+        },
+        {
+          "alpha": 0.02,
+          "false_close_among_verified": 0.01932367149758454,
+          "median_votes_to_close": 4.0,
+          "policy": "protocol",
+          "verified_close_share": 0.0592274678111588
+        },
+        {
+          "alpha": 0.01,
+          "false_close_among_verified": 0.0,
+          "median_votes_to_close": 5.0,
+          "policy": "protocol",
+          "verified_close_share": 0.0037195994277539344
+        },
+        {
+          "alpha": 0.005,
+          "false_close_among_verified": null,
+          "median_votes_to_close": null,
+          "policy": "protocol",
+          "verified_close_share": 0.0
+        },
+        {
+          "false_close_among_verified": 0.10576540755467197,
+          "margin": 1,
+          "median_votes_to_close": 1.0,
+          "policy": "majority_unweighted",
+          "verified_close_share": 0.7195994277539342
+        },
+        {
+          "false_close_among_verified": 0.07453973955994611,
+          "margin": 2,
+          "median_votes_to_close": 2.0,
+          "policy": "majority_unweighted",
+          "verified_close_share": 0.6371959942775394
+        },
+        {
+          "false_close_among_verified": 0.046012269938650305,
+          "margin": 3,
+          "median_votes_to_close": 3.0,
+          "policy": "majority_unweighted",
+          "verified_close_share": 0.2798283261802575
+        },
+        {
+          "false_close_among_verified": 0.10576540755467197,
+          "median_votes_to_close": 1.0,
+          "policy": "single_reporter",
+          "verified_close_share": 0.7195994277539342
+        },
+        {
+          "false_close_among_verified": 0.22804005722460657,
+          "median_votes_to_close": 0.0,
+          "policy": "claim_closes",
+          "verified_close_share": 1.0
+        }
+      ],
+      "n_cycles_all": 3495,
+      "n_cycles_test_half": 1748,
+      "reliability_fit": {
+        "n_raters_fitted": 4054,
+        "rmse_fpr": 0.12765732327055374,
+        "rmse_tpr": 0.11866117333590108
+      },
+      "scenario": "remote_spam",
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "test_half": {
+        "claim_closes": {
+          "false_close_among_verified": 0.22597254004576658,
+          "false_close_ci95": [
+            0.20697963759250082,
+            0.24616726792681098
+          ],
+          "false_reopen_rate": 0.0,
+          "median_hours_to_close": 0.0,
+          "median_votes_to_close": 0.0,
+          "n_cycles": 1748,
+          "n_verified": 1748,
+          "p90_hours_to_close": 0.0,
+          "p_close_given_broken": 1.0,
+          "reopen_share": 0.0,
+          "verified_close_share": 1.0
+        },
+        "majority_unweighted": {
+          "false_close_among_verified": 0.07740213523131673,
+          "false_close_ci95": [
+            0.06317922943252069,
+            0.09450390621347782
+          ],
+          "false_reopen_rate": 0.022912047302291204,
+          "median_hours_to_close": 9.85039011111121,
+          "median_votes_to_close": 2.0,
+          "n_cycles": 1748,
+          "n_verified": 1124,
+          "p90_hours_to_close": 23.213874966666847,
+          "p_close_given_broken": 0.22025316455696203,
+          "reopen_share": 0.14416475972540047,
+          "verified_close_share": 0.6430205949656751
+        },
+        "protocol": {
+          "false_close_among_verified": 0.03780964797913951,
+          "false_close_ci95": [
+            0.026452477515852703,
+            0.05377360265418484
+          ],
+          "false_reopen_rate": 0.009608277900960829,
+          "median_hours_to_close": 12.501158777777619,
+          "median_votes_to_close": 2.0,
+          "n_cycles": 1748,
+          "n_verified": 767,
+          "p90_hours_to_close": 35.915488400000044,
+          "p_close_given_broken": 0.07341772151898734,
+          "reopen_share": 0.13558352402745996,
+          "verified_close_share": 0.4387871853546911
+        },
+        "protocol_ds": {
+          "false_close_among_verified": 0.03780964797913951,
+          "false_close_ci95": [
+            0.026452477515852703,
+            0.05377360265418484
+          ],
+          "false_reopen_rate": 0.0066518847006651885,
+          "median_hours_to_close": 12.415325111111088,
+          "median_votes_to_close": 2.0,
+          "n_cycles": 1748,
+          "n_verified": 767,
+          "p90_hours_to_close": 36.234859622222196,
+          "p_close_given_broken": 0.07341772151898734,
+          "reopen_share": 0.12414187643020595,
+          "verified_close_share": 0.4387871853546911
+        },
+        "single_reporter": {
+          "false_close_among_verified": 0.10441767068273092,
+          "false_close_ci95": [
+            0.08863030027136184,
+            0.12263876699865861
+          ],
+          "false_reopen_rate": 0.15521064301552107,
+          "median_hours_to_close": 3.5346567777774,
+          "median_votes_to_close": 1.0,
+          "n_cycles": 1748,
+          "n_verified": 1245,
+          "p90_hours_to_close": 12.232934555555591,
+          "p_close_given_broken": 0.3291139240506329,
+          "reopen_share": 0.2717391304347826,
+          "verified_close_share": 0.7122425629290617
+        }
+      }
+    }
+  }
+}

@@ -2,9 +2,10 @@
 name = "ct-synth"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["civictrack-contracts","numpy","pandas","shapely","geopandas"]
+dependencies = ["civictrack-contracts","ct-belief","numpy","pandas","scipy","matplotlib"]
 [tool.uv.sources]
 civictrack-contracts = { workspace = true }
+ct-belief = { workspace = true }
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

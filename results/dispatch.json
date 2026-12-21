@@ -1,0 +1,90 @@
+{
+  "n_tech_1": {
+    "n_technicians": 1,
+    "policies": {
+      "fifo": {
+        "median_ttr_h": 173.97447159131386,
+        "n": 598.4,
+        "p90_ttr_h": 268.3678903157867,
+        "pop_weighted_downtime_days": 1662484.5340060894,
+        "pop_weighted_mean_ttr_h": 160.92029100995873,
+        "sla_breach_share": 0.640289618628685
+      },
+      "nearest": {
+        "median_ttr_h": 53.9221768927589,
+        "n": 598.4,
+        "p90_ttr_h": 206.95149308739215,
+        "pop_weighted_downtime_days": 886934.7055507451,
+        "pop_weighted_mean_ttr_h": 86.55890541209465,
+        "sla_breach_share": 0.3504853795176356
+      },
+      "priority_matching": {
+        "median_ttr_h": 80.82622197967355,
+        "n": 598.4,
+        "p90_ttr_h": 372.6073832001005,
+        "pop_weighted_downtime_days": 1409730.9542645584,
+        "pop_weighted_mean_ttr_h": 136.8499338808599,
+        "sla_breach_share": 0.6090567997138907
+      },
+      "severity": {
+        "median_ttr_h": 41.07559152185354,
+        "n": 598.4,
+        "p90_ttr_h": 646.7404786302405,
+        "pop_weighted_downtime_days": 1681779.504546918,
+        "pop_weighted_mean_ttr_h": 162.63443983062461,
+        "sla_breach_share": 0.29658999068787195
+      }
+    },
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ]
+  },
+  "n_tech_2": {
+    "n_technicians": 2,
+    "policies": {
+      "fifo": {
+        "median_ttr_h": 11.493820981493831,
+        "n": 598.4,
+        "p90_ttr_h": 68.61891371668908,
+        "pop_weighted_downtime_days": 259358.42975775004,
+        "pop_weighted_mean_ttr_h": 25.510335058470776,
+        "sla_breach_share": 0.010826836102383778
+      },
+      "nearest": {
+        "median_ttr_h": 11.174358884019819,
+        "n": 598.4,
+        "p90_ttr_h": 69.44683598766628,
+        "pop_weighted_downtime_days": 257301.2991026829,
+        "pop_weighted_mean_ttr_h": 25.311364067633157,
+        "sla_breach_share": 0.010547041982919194
+      },
+      "priority_matching": {
+        "median_ttr_h": 11.129968896007961,
+        "n": 598.4,
+        "p90_ttr_h": 69.3254364726301,
+        "pop_weighted_downtime_days": 257129.7239669989,
+        "pop_weighted_mean_ttr_h": 25.294845743859316,
+        "sla_breach_share": 0.0049918451011523686
+      },
+      "severity": {
+        "median_ttr_h": 11.170322388600004,
+        "n": 598.4,
+        "p90_ttr_h": 69.35544852170023,
+        "pop_weighted_downtime_days": 257883.0486296597,
+        "pop_weighted_mean_ttr_h": 25.368098577490166,
+        "sla_breach_share": 0.004665047715531454
+      }
+    },
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ]
+  }
+}

@@ -32,6 +32,8 @@ tests/contract (all) · tests/integration (IT-xx, owners in doc 04)
 ## Verify your part
 `./scripts/verify_member.sh m1|m2|m3|m4` (automated) + tick the manual checklist in your member file. Cross-member scenarios: `docs/04_INTEGRATION_VERIFICATION.md`.
 
+M2's synthetic benchmark reports a 2.58% false-closure rate (95% CI 1.89–3.52%) over five seeds, with median 2 votes. Its anytime-valid audit certificate met ≥95% coverage in the checked baseline and collusion populations; see [`docs/benchmark.md`](docs/benchmark.md) and [`docs/verification_math.md`](docs/verification_math.md) for methods, caveats, and reproduction.
+
 ## First 15 minutes for every member
 1. Replace `@M1_GITHUB`…`@M4_GITHUB` in `.github/CODEOWNERS`; enable branch protection on `main`.
 2. `make setup && uv run pytest -m "not integration"` (spec tests show as xfail until you implement them; remove the marker as each passes).

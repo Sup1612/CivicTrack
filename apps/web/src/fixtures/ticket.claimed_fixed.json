@@ -1,0 +1,1 @@
+{"id":"0b8e6a3e-5d0a-4a7e-9a52-3c1f4e8a0001","asset_id":"a5e7f1c0-1111-4222-8333-444455556666","state":"CLAIMED_FIXED","fault_code":"PUMP_FAILURE","severity":4,"priority":7.42,"opened_at":"2026-12-10T05:10:00Z","sla_deadline":"2026-12-13T05:10:00Z","escalation_level":0,"delay_cause":"parts","assigned_technician_id":"7c1d2e3f-0000-4000-8000-0000000000aa","p_good":0.71}

@@ -1,47 +1,69 @@
 # OWNER: M1 (shared file: changes via PR approved by M1 + whoever needs the service)
+# Profiles: default = db, pgbouncer, redis, minio, migrate, api, consumers-m1..m3, worker, beat, tiles
+#           web = Next.js + PWA dev servers · ml = mlflow · prod overrides: docker-compose.prod.yml
 name: civictrack
+x-app: &app
+  build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+  image: civictrack-api:dev
+  env_file: .env
+  volumes: ["./:/workspace"]
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+  restart: unless-stopped
 services:
   db:
     image: postgis/postgis:16-3.4
     environment: { POSTGRES_USER: ct, POSTGRES_PASSWORD: ct, POSTGRES_DB: civictrack }
+    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "max_connections=200"]
     ports: ["5432:5432"]
     volumes: ["pgdata:/var/lib/postgresql/data"]
-    healthcheck: { test: ["CMD-SHELL", "pg_isready -U ct -d civictrack"], interval: 5s, retries: 20 }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U ct -d civictrack"], interval: 5s, retries: 30 }
+  pgbouncer:
+    image: edoburu/pgbouncer:latest
+    environment:
+      DATABASE_URL: postgres://ct:ct@db:5432/civictrack
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: "1000"
+      DEFAULT_POOL_SIZE: "40"
+      AUTH_TYPE: scram-sha-256
+    ports: ["6432:5432"]
+    depends_on: { db: { condition: service_healthy } }
   redis:
     image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
     ports: ["6379:6379"]
+    volumes: ["redisdata:/data"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 30 }
   minio:
-    image: minio/minio:latest
+    image: cgr.dev/chainguard/minio:latest  # minio/minio was withdrawn from Docker Hub
     command: server /data --console-address ":9001"
-    environment: { MINIO_ROOT_USER: ct, MINIO_ROOT_PASSWORD: ctctctct }
+    environment: { MINIO_ROOT_USER: civictrack, MINIO_ROOT_PASSWORD: ctctctct }
     ports: ["9000:9000", "9001:9001"]
     volumes: ["miniodata:/data"]
+    healthcheck: { test: ["CMD", "mc", "ready", "local"], interval: 5s, retries: 30 }
+  migrate:
+    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+    image: civictrack-api:dev
+    env_file: .env
+    volumes: ["./:/workspace"]
+    command: alembic upgrade heads
+    depends_on: { db: { condition: service_healthy } }
   api:
-    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
-    env_file: .env
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    <<: *app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /workspace/services/api/app
     ports: ["8000:8000"]
-    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
-    volumes: ["./:/workspace"]
-  consumers-m1: &consumer
-    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
-    env_file: .env
-    command: python -m app.workers.run_consumers m1
-    depends_on: [db, redis]
-    volumes: ["./:/workspace"]
-  consumers-m2: { <<: *consumer, command: python -m app.workers.run_consumers m2 }
-  consumers-m3: { <<: *consumer, command: python -m app.workers.run_consumers m3 }
-  worker:
-    <<: *consumer
-    command: celery -A app.workers.celery_app worker -l info
-  beat:
-    <<: *consumer
-    command: celery -A app.workers.celery_app beat -l info
-  tiles:   # vector tiles straight from PostGIS views named tiles_* (owned by M3; assets layer by M1)
+  # the image HEALTHCHECK probes the API's :8000, which only `api` serves
+  consumers-m1: { <<: *app, healthcheck: { disable: true }, command: python -m app.workers.run_consumers m1 }
+  consumers-m2: { <<: *app, healthcheck: { disable: true }, command: python -m app.workers.run_consumers m2 }
+  consumers-m3: { <<: *app, healthcheck: { disable: true }, command: python -m app.workers.run_consumers m3 }
+  worker: { <<: *app, healthcheck: { disable: true }, command: celery -A app.workers.celery_app worker -l info --concurrency 4 }
+  beat: { <<: *app, healthcheck: { disable: true }, command: celery -A app.workers.celery_app beat -l info --schedule /tmp/celerybeat-schedule }
+  tiles:   # vector tiles straight from PostGIS views named tiles_* (owned by M3; assets layer tiles_assets by M1)
     image: ghcr.io/maplibre/martin:latest
     command: ["--default-srid", "4326", "postgresql://ct:ct@db:5432/civictrack"]
     ports: ["3100:3000"]
-    depends_on: [db]
+    depends_on: { migrate: { condition: service_completed_successfully } }
   web:
     image: node:22-alpine
     working_dir: /workspace
@@ -61,4 +83,14 @@ services:
     command: mlflow server --host 0.0.0.0 --port 5000
     ports: ["5000:5000"]
     profiles: ["ml"]
-volumes: { pgdata: {}, miniodata: {} }
+  prometheus:
+    image: prom/prometheus:latest
+    volumes: ["./infra/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+    profiles: ["obs"]
+  grafana:
+    image: grafana/grafana:latest
+    volumes: ["./infra/grafana:/etc/grafana/provisioning/dashboards:ro"]
+    ports: ["3001:3000"]
+    profiles: ["obs"]
+volumes: { pgdata: {}, miniodata: {}, redisdata: {} }

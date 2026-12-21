@@ -1,0 +1,6 @@
+# OWNER: M3. Market shares mix per-operator signal into "a random resident's phone".   # [VERIFY] TRAI Karnataka figures
+market_share: {jio: 0.40, airtel: 0.30, vi: 0.15, bsnl: 0.15}
+channel_success:             # chance a report gets through once there is signal   # [VERIFY] in the pilot
+  data: 1.0
+  sms: 0.95
+  voice: 0.90

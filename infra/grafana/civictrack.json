@@ -1,0 +1,18 @@
+{
+  "title": "CivicTrack API",
+  "uid": "civictrack-api",
+  "schemaVersion": 39,
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    { "type": "timeseries", "title": "Requests / s by route", "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (route) (rate(ct_http_requests_total[5m]))" }] },
+    { "type": "timeseries", "title": "p95 latency by route (s) - budget 0.4", "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le, route) (rate(ct_http_request_seconds_bucket[5m])))" }] },
+    { "type": "timeseries", "title": "5xx rate", "gridPos": { "x": 0, "y": 8, "w": 8, "h": 6 },
+      "targets": [{ "expr": "sum(rate(ct_http_requests_total{status=~\"5..\"}[5m]))" }] },
+    { "type": "timeseries", "title": "Ticket transitions / min", "gridPos": { "x": 8, "y": 8, "w": 8, "h": 6 },
+      "targets": [{ "expr": "sum by (to_state) (rate(ct_ticket_transitions_total[5m])) * 60" }] },
+    { "type": "timeseries", "title": "Evidence / min by channel", "gridPos": { "x": 16, "y": 8, "w": 8, "h": 6 },
+      "targets": [{ "expr": "sum by (channel) (rate(ct_evidence_total[5m])) * 60" }] }
+  ]
+}
