@@ -1,5 +1,5 @@
 # OWNER: M1. Needs: docker compose, uv, pnpm (Windows: run from Git Bash or WSL).
-.PHONY: setup up down logs migrate migrate-down seed seed-scale dev-token test test-m1 lint openapi ts-types \
+.PHONY: setup up down logs migrate migrate-down bootstrap seed seed-scale dev-token test test-m1 lint openapi ts-types \
         verify-m1 verify-m2 verify-m3 verify-m4 verify-all load backup psql
 ROLE ?= dispatcher
 setup:        ; cp -n .env.example .env || true; uv sync --all-packages; pnpm install
@@ -8,6 +8,7 @@ down:         ; docker compose down
 logs:         ; docker compose logs -f --tail=100 api consumers-m1 worker
 migrate:      ; docker compose run --rm migrate alembic upgrade heads
 migrate-down: ; docker compose run --rm migrate alembic downgrade base
+bootstrap:    ; docker compose exec api python /workspace/scripts/bootstrap_region.py   # real region, admin login, no data
 seed:         ; docker compose exec api python /workspace/scripts/seed_synthetic.py --seed 42 --generate 2000   # uses M2 bundle when present
 seed-scale:   ; docker compose exec api python /workspace/scripts/seed_synthetic.py --seed 7 --generate 10000 --evidence 300000
 dev-token:    ; @uv run python scripts/dev_token.py $(ROLE)

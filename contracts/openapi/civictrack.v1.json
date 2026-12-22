@@ -6612,6 +6612,63 @@
         ]
       }
     },
+    "/v1/media/{media_id}/view": {
+      "get": {
+        "description": "Browsers cannot reach the object store's internal hostname, so the dashboard reads photos here.",
+        "operationId": "view_media_v1_media__media_id__view_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "media_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Media Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "thumb",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Thumb",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The processed (EXIF-stripped, face-blurred) image, through the API",
+        "tags": [
+          "channels"
+        ]
+      }
+    },
     "/v1/panchayats": {
       "get": {
         "operationId": "panchayats_v1_panchayats_get",
@@ -6910,6 +6967,58 @@
         ]
       }
     },
+    "/v1/qr/{asset_id}/link": {
+      "get": {
+        "operationId": "qr_link_v1_qr__asset_id__link_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Qr Link V1 Qr  Asset Id  Link Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The signed URL a sticker's QR code carries (for rendering a QR image)",
+        "tags": [
+          "registry"
+        ]
+      }
+    },
     "/v1/reach/reachability": {
       "get": {
         "description": "Blind spots first.",
@@ -6999,6 +7108,73 @@
           }
         ],
         "summary": "Forget Signal Samples",
+        "tags": [
+          "reach"
+        ]
+      },
+      "get": {
+        "description": "Where people reported signal (works = could reach the network). Feeds the blind-spot map.",
+        "operationId": "list_signal_samples_v1_reach_signal_samples_get",
+        "parameters": [
+          {
+            "description": "lon0,lat0,lon1,lat1",
+            "in": "query",
+            "name": "bbox",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "lon0,lat0,lon1,lat1",
+              "title": "Bbox"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 5000,
+              "maximum": 20000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureCollection"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Signal Samples",
         "tags": [
           "reach"
         ]
@@ -7120,6 +7296,29 @@
         "summary": "Map Layer",
         "tags": [
           "reach"
+        ]
+      }
+    },
+    "/v1/region": {
+      "get": {
+        "operationId": "region_v1_region_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Region V1 Region Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "The deployment's region: name, map centre and boundary (no auth; used by both apps)",
+        "tags": [
+          "registry"
         ]
       }
     },

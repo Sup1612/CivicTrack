@@ -4,9 +4,11 @@ Routes: /v1/auth/*, /v1/me, /v1/consents*, /v1/assets*, /v1/assets/{id}/passport
 from __future__ import annotations
 
 import io
+import json
 import secrets
 import uuid
 import zipfile
+from pathlib import Path
 from typing import Any
 
 from civictrack_contracts import AssetClass, AssetOut, Role
@@ -420,6 +422,14 @@ async def batch(body: QrBatchIn, _: Principal = Depends(require_roles(*OFFICER_R
                     headers={"Content-Disposition": 'attachment; filename="stickers.zip"'})
 
 
+@qr.get("/{asset_id}/link", summary="The signed URL a sticker's QR code carries (for rendering a QR image)")
+async def qr_link(asset_id: uuid.UUID, _: Principal = Depends(require_roles(*STAFF_ROLES)),
+                  s: AsyncSession = Depends(get_session)) -> dict[str, str]:
+    a = await _asset_or_404(s, asset_id)
+    return {"asset_id": str(a.id), "short_code": a.short_code, "token": qrmod.make_token(a.id),
+            "url": qrmod.qr_url(a.id)}
+
+
 @qr.get("/{asset_id}.pdf", summary="Single sticker PDF")
 async def sticker(asset_id: uuid.UUID, _: Principal = Depends(require_roles(*STAFF_ROLES)),
                   s: AsyncSession = Depends(get_session)) -> Response:
@@ -430,6 +440,17 @@ async def sticker(asset_id: uuid.UUID, _: Principal = Depends(require_roles(*STA
 
 
 # ============================================================================================ geography / admin
+REGION_FILE = Path(__file__).resolve().parents[5] / "config" / "region.json"
+
+
+@admin.get("/region", summary="The deployment's region: name, map centre and boundary (no auth; used by both apps)")
+async def region() -> dict[str, Any]:
+    if not REGION_FILE.is_file():
+        raise HTTPException(404, "no config/region.json")
+    data: dict[str, Any] = json.loads(REGION_FILE.read_text(encoding="utf-8"))
+    return data
+
+
 @admin.get("/districts")
 async def districts(_: Principal = Depends(current_principal),
                     s: AsyncSession = Depends(get_session)) -> list[dict[str, str]]:

@@ -1,0 +1,100 @@
+{
+  "id": "chikka-kukkanahalli",
+  "name": "Chikka Kukkanahalli",
+  "name_local": "ಚಿಕ್ಕ ಕುಕ್ಕನಹಳ್ಳಿ",
+  "district": {
+    "id": "bengaluru-urban",
+    "name": "Bengaluru Urban"
+  },
+  "block": {
+    "id": "bangalore-north",
+    "name": "Bangalore North"
+  },
+  "center": {
+    "lon": 77.445518,
+    "lat": 13.156237
+  },
+  "zoom": 14.6,
+  "bbox": [
+    77.43341,
+    13.147816,
+    77.457627,
+    13.164659
+  ],
+  "boundary_note": "Approximate outline traced from a map screenshot; replace boundary with the official village boundary when available.",
+  "boundary": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          77.437561,
+          13.164659
+        ],
+        [
+          77.447386,
+          13.164309
+        ],
+        [
+          77.449462,
+          13.163446
+        ],
+        [
+          77.451815,
+          13.162368
+        ],
+        [
+          77.455689,
+          13.161694
+        ],
+        [
+          77.457627,
+          13.160077
+        ],
+        [
+          77.454444,
+          13.154822
+        ],
+        [
+          77.453198,
+          13.151588
+        ],
+        [
+          77.451123,
+          13.147816
+        ],
+        [
+          77.447525,
+          13.15051
+        ],
+        [
+          77.441575,
+          13.151858
+        ],
+        [
+          77.439914,
+          13.152936
+        ],
+        [
+          77.438945,
+          13.154822
+        ],
+        [
+          77.435486,
+          13.156574
+        ],
+        [
+          77.43341,
+          13.159538
+        ],
+        [
+          77.434379,
+          13.162907
+        ],
+        [
+          77.437561,
+          13.164659
+        ]
+      ]
+    ]
+  }
+}
