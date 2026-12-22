@@ -1,10 +1,10 @@
 // OWNER: M4. Offline queue. Every item carries client_event_id (idempotency key; M1 dedupes on it).
 import Dexie, { type Table } from "dexie";
 
-const API_BASE =
-  (typeof import.meta !== "undefined" &&
-    (import.meta as { env?: { VITE_API_BASE?: string } }).env?.VITE_API_BASE) ||
-  "http://localhost:8000";
+import { authHeader } from "./api";
+
+// Same-origin: the dev server / host proxies /v1 to the API.
+const API_BASE = "";
 
 export interface QueuedEvent {
   id?: number;
@@ -66,12 +66,14 @@ export async function flush(): Promise<{ sent: number; remaining: number }> {
       const res = await fetch(`${API_BASE}${item.endpoint}`, {
         method: "POST",
         headers: {
+          ...(await authHeader()),
           "Content-Type": "application/json",
           "X-Client-Event-Id": item.client_event_id,
         },
         body: JSON.stringify(item.body),
       });
       // 2xx or 409 (idempotent duplicate) = success
+      if (res.status === 401) localStorage.removeItem("ct-device-token");
       if (res.ok || res.status === 409) {
         await db.events.delete(item.id);
         sent += 1;

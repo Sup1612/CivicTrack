@@ -5,12 +5,28 @@
 ```bash
 cp .env.example .env
 make setup          # uv sync + pnpm install
-make up             # postgis, redis, minio, api, consumers, tiles
-make seed           # loads synthetic district (M2 generator -> M1 loader) once implemented
-pnpm --filter web dev            # http://localhost:3000   (MSW fixtures by default)
-pnpm --filter citizen-pwa dev    # http://localhost:5173
-open http://localhost:8000/docs  # API; stub routes return fixtures with header X-CT-Stub: 1
+make up             # postgis, redis, minio, api, consumers, worker
+make bootstrap      # the region in config/region.json + an `admin` login (asks for a password). No sample data.
+pnpm --filter web dev            # Service Desk  http://localhost:3000  (staff and technicians)
+pnpm --filter citizen-pwa dev    # Citizen app   http://localhost:5173  (scan a QR, file a complaint)
+open http://localhost:8000/docs  # API reference
 ```
+`make seed` still loads the synthetic district for tests and benchmarks; do not run it on a real deployment.
+
+## The complaint workflow
+1. **Assets & QR** (Service Desk): click the map where an asset stands, save it, download its QR sticker (PNG) and
+   put it on the asset.
+2. **Citizen app**: scan the sticker with the phone camera, or upload a picture of it, or type the short code; pick
+   what is wrong and submit. Optionally note the mobile signal there (feeds *Coverage gaps*).
+3. **Complaints** (Service Desk): the complaint appears within seconds; assign it to someone from **Team**.
+4. **My jobs** (technician login): accept, then upload a photo taken at the asset. The job cannot be marked fixed
+   without a photo and its location (from the photo's GPS tag or the device).
+5. **Citizen app**: people scanning the QR are asked "Is it working now?". Enough independent "yes" answers close
+   the complaint as resolved; "no" answers reopen it.
+
+The map uses Esri World Imagery and OpenStreetMap (no API key). The region outline in `config/region.json` is
+approximate; replace `boundary` with the official village boundary when available.
+
 ## Who owns what
 | Member | Slice | Your file |
 |---|---|---|

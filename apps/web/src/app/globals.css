@@ -25,3 +25,35 @@ button:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+
+/* Service Desk controls */
+.ct-input {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #fff;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.ct-input:focus { outline: 2px solid #0f3d5c33; border-color: #0f3d5c; }
+.ct-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  border-radius: 8px; background: #0f3d5c; color: #fff; padding: 0.5rem 0.9rem;
+  font-size: 0.875rem; font-weight: 600; cursor: pointer; border: 0;
+}
+.ct-btn:hover { background: #0b2e46; }
+.ct-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.ct-btn-ghost {
+  display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 8px; border: 1px solid var(--rule);
+  background: #fff; color: var(--ink); padding: 0.4rem 0.75rem; font-size: 0.8125rem; font-weight: 500; cursor: pointer;
+}
+.ct-btn-ghost:hover { background: #f1f5f9; }
+.ct-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.ct-table th { text-align: left; font-weight: 600; color: var(--ink-soft); font-size: 0.75rem; text-transform: uppercase;
+  letter-spacing: 0.04em; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--rule); }
+.ct-table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.ct-table tr:hover td { background: #f8fafc; }
+.ct-empty { border: 1px dashed var(--rule); border-radius: var(--radius-panel); padding: 2rem; text-align: center;
+  color: var(--ink-soft); font-size: 0.9rem; background: var(--sheet-raised); }

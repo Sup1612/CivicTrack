@@ -52,6 +52,22 @@ async def forget_signal_samples(consent_id: UUID) -> None:
         raise HTTPException(409, str(e)) from e
 
 
+@router.get("/signal-samples", dependencies=[Depends(platform.staff)])
+async def list_signal_samples(
+    bbox: str | None = Query(None, description="lon0,lat0,lon1,lat1"), limit: int = Query(5000, ge=1, le=20_000)
+) -> FeatureCollection:
+    """Where people reported signal (works = could reach the network). Feeds the blind-spot map."""
+    box = None
+    if bbox:
+        try:
+            x0, y0, x1, y1 = (float(v) for v in bbox.split(","))
+        except ValueError as e:
+            raise HTTPException(422, "bbox is lon0,lat0,lon1,lat1") from e
+        box = (x0, y0, x1, y1)
+    async with platform.transaction() as db:
+        return FeatureCollection(features=await repo.sample_features(db, box, limit))
+
+
 @router.get("/{layer}", dependencies=[Depends(platform.staff)])
 async def map_layer(
     layer: Layer, district_id: str, limit: int = Query(5000, ge=1, le=20_000)

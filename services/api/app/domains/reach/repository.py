@@ -429,6 +429,24 @@ async def features(db: AsyncConnection, layer: str, district_id: str, limit: int
     return [json.loads(r[0]) for r in rows]
 
 
+async def sample_features(db: AsyncConnection, bbox: tuple[float, float, float, float] | None,
+                          limit: int) -> list[dict[str, Any]]:
+    """Field signal samples as points (already coarsened to 50 m and 15 min; erased ones have no geom)."""
+    where = "geom IS NOT NULL"
+    params: dict[str, Any] = {"n": limit}
+    if bbox:
+        where += " AND geom && ST_MakeEnvelope(:x0, :y0, :x1, :y1, 4326)"
+        params.update(x0=bbox[0], y0=bbox[1], x1=bbox[2], y1=bbox[3])
+    rows = await db.execute(
+        text(
+            "SELECT ST_AsGeoJSON(t.*, 'geom', 6) FROM (SELECT geom, cell_id, works, bars_reported, effective_type,"
+            f" operator, t_bucket FROM signal_samples WHERE {where} ORDER BY t_bucket DESC NULLS LAST LIMIT :n) t"
+        ),
+        params,
+    )
+    return [json.loads(r[0]) for r in rows]
+
+
 def cell_lonlat(cell_id: str) -> tuple[float, float]:
     lon, lat = to_lonlat(*cell_centre(cell_id))
     return float(lon), float(lat)

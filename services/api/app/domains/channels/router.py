@@ -224,6 +224,17 @@ async def get_media(media_id: uuid.UUID, _: Principal = Depends(current_principa
             "thumb_url": st.presign_get(m.thumb_key) if m.thumb_key else None}
 
 
+@media_r.get("/{media_id}/view", summary="The processed (EXIF-stripped, face-blurred) image, through the API")
+async def view_media(media_id: uuid.UUID, thumb: bool = False, _: Principal = Depends(current_principal),
+                     s: AsyncSession = Depends(get_session)) -> Response:
+    """Browsers cannot reach the object store's internal hostname, so the dashboard reads photos here."""
+    m = await s.get(MediaObject, media_id)
+    key = (m.thumb_key if thumb else m.object_key) if m else None
+    if m is None or m.status != "ready" or not key:
+        raise HTTPException(404, "no processed image")
+    return Response(get_storage().get(key), media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
+
+
 # ================================================================================================ tasks
 def _task_dict(t: VolunteerTask) -> dict[str, Any]:
     return {"id": str(t.id), "kind": t.kind, "target_kind": t.target_kind, "target_id": t.target_id,

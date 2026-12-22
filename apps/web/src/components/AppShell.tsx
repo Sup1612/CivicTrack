@@ -2,62 +2,113 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { isManager, login, setSession } from "@/lib/api";
+import { useRegion, useSession } from "@/lib/hooks";
 
-const NAV = [
-  { href: "/", label: "Map" },
-  { href: "/tickets/0b8e6a3e-5d0a-4a7e-9a52-3c1f4e8a0001", label: "Tickets" },
-  { href: "/audits", label: "Audits" },
-  { href: "/decisions", label: "Decisions" },
-  { href: "/blind-spots", label: "Blind spots" },
-  { href: "/verify", label: "Verify" },
+const MANAGER_NAV = [
+  { href: "/", label: "Overview" },
+  { href: "/complaints", label: "Complaints" },
+  { href: "/assets", label: "Assets & QR" },
+  { href: "/team", label: "Team" },
+  { href: "/coverage", label: "Coverage gaps" },
 ];
+const TECH_NAV = [{ href: "/jobs", label: "My jobs" }];
+
+function Brand({ sub }: { sub?: string }) {
+  return (
+    <Link href="/" className="flex items-center gap-2.5 text-[var(--ink)] no-underline">
+      <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#0f3d5c] text-sm font-bold text-white" aria-hidden>
+        CT
+      </span>
+      <span className="leading-tight">
+        <span className="block font-[family-name:var(--font-display)] text-[1rem] font-bold tracking-tight">
+          CivicTrack <span className="font-medium text-[var(--ink-soft)]">Service Desk</span>
+        </span>
+        {sub && <span className="block text-[0.7rem] text-[var(--ink-soft)]">{sub}</span>}
+      </span>
+    </Link>
+  );
+}
+
+function LoginForm() {
+  const [username, setU] = useState("");
+  const [password, setP] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setErr(null);
+    try {
+      await login(username.trim(), password);
+    } catch (x) {
+      setErr((x as Error).message === "bad credentials" ? "Wrong username or password." : (x as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="grid min-h-dvh place-items-center bg-[var(--sheet)] px-4">
+      <form onSubmit={submit} className="ct-card w-full max-w-sm space-y-4 p-6 shadow-sm">
+        <Brand />
+        <p className="text-sm text-[var(--ink-soft)]">Sign in with your staff or technician account.</p>
+        <label className="block text-sm font-medium">
+          Username
+          <input className="ct-input mt-1" value={username} onChange={(e) => setU(e.target.value)} autoComplete="username" required />
+        </label>
+        <label className="block text-sm font-medium">
+          Password
+          <input className="ct-input mt-1" type="password" value={password} onChange={(e) => setP(e.target.value)}
+            autoComplete="current-password" required />
+        </label>
+        {err && <p className="text-sm text-red-700">{err}</p>}
+        <button className="ct-btn w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+      </form>
+    </div>
+  );
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname() ?? "/";
+  const session = useSession();
+  const region = useRegion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+  if (path.startsWith("/verify")) return <>{children}</>; // public evidence-pack checker
+  if (!session) return <LoginForm />;
+
+  const nav = isManager(session.role) ? MANAGER_NAV : TECH_NAV;
   return (
-    <div className="min-h-dvh flex flex-col bg-[var(--sheet)] text-[var(--ink)]">
-      <header className="sticky top-0 z-40 flex flex-wrap items-center gap-3 border-b border-[var(--rule)] bg-[color-mix(in_srgb,var(--sheet-raised)_92%,transparent)] px-4 py-2.5 backdrop-blur-md sm:px-5">
-        <Link
-          href="/"
-          className="flex items-center gap-2 font-[family-name:var(--font-display)] text-[1.05rem] font-bold tracking-tight text-[var(--ink)] no-underline"
-        >
-          <span
-            className="inline-block h-[18px] w-[18px] rounded"
-            style={{
-              background:
-                "linear-gradient(135deg, var(--contour) 0%, var(--water) 100%)",
-            }}
-            aria-hidden
-          />
-          CivicTrack
-        </Link>
+    <div className="flex min-h-dvh flex-col bg-[var(--sheet)] text-[var(--ink)]">
+      <header className="sticky top-0 z-40 flex flex-wrap items-center gap-4 border-b border-[var(--rule)] bg-white/95 px-4 py-2.5 backdrop-blur sm:px-6">
+        <Brand sub={region ? `${region.name} · ${region.block.name}, ${region.district.name}` : undefined} />
         <nav className="flex flex-1 flex-wrap gap-1" aria-label="Primary">
-          {NAV.map((item) => {
-            const active =
-              item.href === "/"
-                ? path === "/"
-                : path.startsWith("/" + item.href.split("/")[1]);
+          {nav.map((item) => {
+            const active = item.href === "/" ? path === "/" : path.startsWith(item.href);
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`rounded-[var(--radius-chip)] px-2.5 py-1.5 text-[0.8125rem] font-medium no-underline transition-colors ${
-                  active
-                    ? "bg-[color-mix(in_srgb,var(--contour)_14%,transparent)] text-[var(--ink)]"
-                    : "text-[var(--ink-soft)] hover:bg-[color-mix(in_srgb,var(--rule)_45%,transparent)] hover:text-[var(--ink)]"
-                }`}
-              >
+              <Link key={item.href} href={item.href}
+                className={`rounded-md px-3 py-1.5 text-[0.85rem] font-medium no-underline transition-colors ${
+                  active ? "bg-[#0f3d5c] text-white" : "text-[var(--ink-soft)] hover:bg-slate-100 hover:text-[var(--ink)]"}`}>
                 {item.label}
               </Link>
             );
           })}
         </nav>
-        <span className="ml-auto rounded-[var(--radius-chip)] border border-[var(--rule)] px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-[var(--ink-soft)]">
-          fixtures
-        </span>
+        <div className="ml-auto flex items-center gap-3 text-sm">
+          <span className="text-[var(--ink-soft)]">
+            {session.username} · <span className="capitalize">{session.role.replace("_", " ")}</span>
+          </span>
+          <button type="button" className="ct-btn-ghost" onClick={() => setSession(null)}>Sign out</button>
+        </div>
       </header>
-      <div className="flex-1">{children}</div>
+      <div className="flex-1">{isManager(session.role) || path.startsWith("/jobs") ? children : <TechRedirect />}</div>
     </div>
   );
+}
+
+function TechRedirect() {
+  useEffect(() => { window.location.replace("/jobs"); }, []);
+  return null;
 }

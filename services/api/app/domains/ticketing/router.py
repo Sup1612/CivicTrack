@@ -212,7 +212,10 @@ async def claim_fixed(ticket_id: uuid.UUID, body: ClaimIn, p: Principal = Depend
             raise HTTPException(409, "this proof was already submitted")
         now = utcnow()
         await service.transition(s, t, Ev.CLAIM, actor=p.actor, now=now, has_photo=True, has_geotag=True,
-                                 payload={"evidence_id": str(r.evidence.id), "flags": r.evidence.flags})
+                                 payload={"evidence_id": str(r.evidence.id), "flags": r.evidence.flags,
+                                          "media_ids": [str(m) for m in body.media_ids],
+                                          "geom": body.geom.model_dump(), "gps_accuracy_m": body.gps_accuracy_m,
+                                          "notes": body.notes})
         await service.transition(s, t, Ev.START_VERIFY, actor="system:auto", now=now)
     except BadMedia as e:
         await s.rollback()
