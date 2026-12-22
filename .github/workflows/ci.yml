@@ -66,7 +66,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v3
       - run: uv sync --all-packages
-      - run: uv run pip-audit --progress-spinner off || (echo "::warning::pip-audit found issues" && exit 1)
+      # Ignored advisories have no fixed release yet and do not reach our code paths; drop each once a fix ships.
+      #  CVE-2026-92786  lightgbm <=4.7.0: OOB write when parsing crafted text model files for SHAP prediction.
+      #                  ct_reach only trains models in memory; it never loads model files or calls pred_contrib.
+      #  CVE-2026-137940 pillow 13.0.0: ImageMath INT32_MIN / -1 crash. ImageMath is not used anywhere.
+      - run: >-
+          uv run pip-audit --progress-spinner off
+          --ignore-vuln CVE-2026-92786 --ignore-vuln CVE-2026-137940
+          || (echo "::warning::pip-audit found issues" && exit 1)
       - uses: pnpm/action-setup@v4
         with: { version: 9.12.0 }
       - run: pnpm install || true
